@@ -452,6 +452,7 @@ function route(){if(eDirty)saveEdit();if(lDirty)saveList();leave();viewTok++;$$(
   else if(h==='fragen')enterFragen();
   else if(h==='ki')enterKi();
   else if(['impressum','datenschutz','kamera'].includes(h))showView(h);
+  else if(h==='start')enterStart();
   else enterHome();
   window.scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -464,7 +465,16 @@ function syncHub(){$$('#games .mode').forEach(x=>x.classList.toggle('on',x.datas
   $('#crTitle').textContent=ctl==='alone'?'Training starten':'Raum öffnen';$('#crGo').textContent=ctl==='alone'?'Los geht’s':'Raum öffnen';$('#crName').placeholder=ctl==='alone'?'Training':'Spieleabend'}
 $('#games').addEventListener('click',e=>{const b=e.target.closest('button.mode');if(!b)return;GAME=b.dataset.game;syncHub()});
 $('#ctls').addEventListener('click',e=>{const b=e.target.closest('button.mode');if(!b)return;CTL=b.dataset.ctl;LS.set('qr.ctl',CTL);syncHub()});
-async function enterHome(){showView('home');syncHub();const tok=viewTok;await ensureSample();BOARDS=await listBoards();if(tok!==viewTok)return;syncHub();renderRooms()}
+async function enterHome(){showView('home');const tok=viewTok;await ensureSample();BOARDS=await listBoards();if(tok!==viewTok)return;renderRooms()}
+async function enterStart(){showView('start');syncHub();const tok=viewTok;await ensureSample();BOARDS=await listBoards();if(tok!==viewTok)return;syncHub();if(LS.get('qr.focusSel',false)){LS.set('qr.focusSel',false);setTimeout(()=>{const s=$('#crBoard');s.scrollIntoView({block:'center'});s.focus()},60)}}
+$('#v-home').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.new){$('#bNewDeck').click();const t=$(`#nGame [data-g="${b.dataset.new}"]`);if(t)t.click();return}
+  if(b.dataset.start){GAME=b.dataset.start;location.hash='start';return}
+  const f=b.dataset.fmt;if(!f)return;
+  if(f==='ps-play'){GAME='list';CTL='mod';LS.set('qr.ctl','mod');LS.set('qr.listRef','pk:schmobin:mix');location.hash='start'}
+  else if(f==='sm-play'){GAME='list';LS.set('qr.listRef','pk:schmobin:mix');location.hash='start'}
+  else if(f==='sm-ep'){GAME='list';LS.set('qr.focusSel',true);location.hash='start'}
+  else if(f==='ps-new'){b.disabled=true;try{const d=makeQuiz('list','l50');d.title='50 Fragen';const n=await fillList(d,50);await bankSync(d,'sys');await IDB.put('boards',d);toast(n+' Fragen von Quizraster eingefügt');location.hash='ledit-'+d.id}catch(err){console.warn(err);toast('Fragen konnten nicht geladen werden.')}finally{b.disabled=false}}});
 function fillCrBoard(){const sel=$('#crBoard');if(GAME==='poker'){const own=BOARDS.filter(b=>b.kind==='poker');let h=own.length?`<optgroup label="Deine Quizze">${own.map(b=>`<option value="own:${esc(b.id)}">${esc(b.title)} (${b.qs.filter(pkOk).length})</option>`).join('')}</optgroup>`:'';for(const p of PACKS.filter(p=>p.game==='poker'))h+=`<optgroup label="Von Quizraster"><option value="pk:${esc(p.id)}">${esc(p.title)} (zufällige Reihenfolge)</option></optgroup>`;if(sel._g!=='poker'||sel._h!==h){sel.innerHTML=h;sel._h=h;sel._g='poker'}const want=LS.get('qr.pkRef','');if(want&&sel.querySelector(`option[value="${CSS.escape(want)}"]`))sel.value=want}
   else if(GAME==='list'){const own=BOARDS.filter(b=>b.kind==='list');let h=own.length?`<optgroup label="Deine Quizze">${own.map(b=>`<option value="own:${esc(b.id)}">${esc(b.title)} (${b.qs.length})</option>`).join('')}</optgroup>`:'';
     for(const p of PACKS.filter(p=>(p.game||'list')==='list'))h+=`<optgroup label="${esc(p.title)}"><option value="pk:${esc(p.id)}:mix">Zufallsmix: 50 Fragen aus allen ${esc(p.unit||'Folgen')}</option>${(p.eps||[]).map((e,i)=>`<option value="pk:${esc(p.id)}:${i}">${esc(e[0])} (${e[1]})</option>`).join('')}</optgroup>`;
