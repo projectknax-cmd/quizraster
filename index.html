@@ -9,12 +9,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 23'%3E%3Crect width='23' height='23' rx='5' fill='%23001316'/%3E%3Cg fill='%23004f59'%3E%3Crect x='3' y='3' width='5' height='5'/%3E%3Crect x='9' y='3' width='5' height='5'/%3E%3Crect x='15' y='3' width='5' height='5'/%3E%3Crect x='3' y='9' width='5' height='5'/%3E%3Crect x='15' y='9' width='5' height='5'/%3E%3Crect x='3' y='15' width='5' height='5'/%3E%3Crect x='9' y='15' width='5' height='5'/%3E%3Crect x='15' y='15' width='5' height='5'/%3E%3C/g%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f97770'/%3E%3C/svg%3E">
 <link rel="preload" href="inter-tight-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-tight-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1797609441">
+<link rel="stylesheet" href="style.css?v=1797609858">
 </head>
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-appname>Quizraster</span></a>
-  <nav class="nav"><a href="#start" data-nav="start">Spielen</a><a href="#beitreten" data-nav="join">Beitreten</a><a href="#boards" data-nav="boards">Quizze</a><a href="#fragen" data-nav="fragen">Fragen</a></nav>
+  <nav class="nav"><a href="#beitreten" data-nav="join">Beitreten</a><a href="#boards" data-nav="boards">Quizze</a><a href="#fragen" data-nav="fragen">Fragen</a></nav>
   <div class="acct" id="acct" hidden>
     <button class="btn sm" id="acctIn" type="button"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Anmelden</button>
     <button class="acct-me" id="acctMe" type="button" hidden aria-haspopup="true" aria-expanded="false"><span class="acct-av" id="acctAv"></span><span class="acct-dot" id="acctDot"></span></button>
@@ -125,9 +125,12 @@
 
 <section id="v-fragen" class="view" hidden>
   <div class="wrap">
-    <div class="sec" style="margin-top:40px"><div><h2>Deine Fragen</h2><p class="mut" id="qbNote" style="margin:6px 0 0">Alle Fragen, die du in deine Quizze aufgenommen hast. Änderungen hier landen auch in den Quizzen, die diese Frage benutzen.</p></div>
+    <div class="sec" style="margin-top:40px"><div><h2 id="qbHead">Deine Fragen</h2><p class="mut" id="qbNote" style="margin:6px 0 0"></p></div>
       <div class="btnrow"><button class="btn pri" id="qbAdd">+ Neue Frage</button></div></div>
-    <div class="qbbar"><input id="qbSearch" type="search" placeholder="Fragen durchsuchen" aria-label="Fragen durchsuchen"><select id="qbFilter" aria-label="Filter"><option value="all">Alle Fragen</option><option value="own">Selbst hinzugefügt</option><option value="sys">Von Quizraster</option><option value="num">Zahl als Antwort (für Quizpoker)</option></select><span class="mut small" id="qbCount"></span></div>
+    <div class="qbtabs" id="qbTabs" role="tablist">
+      <button data-tab="own" class="on">Eigene Fragen</button><button data-tab="pietsmiet">PietSmiet</button><button data-tab="schmobin">Schmobin</button><button data-tab="quizraster">Quizraster</button><button data-tab="reports" id="qbRepTab" hidden>Meldungen</button>
+    </div>
+    <div class="qbbar" id="qbBar"><input id="qbSearch" type="search" placeholder="Fragen durchsuchen" aria-label="Fragen durchsuchen"><select id="qbFilter" aria-label="Filter"><option value="all">Alle</option><option value="on">Nur aktive</option><option value="off">Nur ausgeblendete</option><option value="num">Zahl als Antwort (für Quizpoker)</option></select><span class="mut small" id="qbCount"></span></div>
     <div class="qblist" id="qbList"></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn" id="qbMore" hidden>Mehr anzeigen</button></div>
   </div>
@@ -232,7 +235,7 @@
         <div class="fp-top"><span class="lbl" id="hlNum"></span><span class="mut small" id="hlLeft"></span><span class="sp"></span><button class="btn sm" id="hlPrev" aria-label="Vorherige Frage">←</button><button class="btn sm" id="hlNext" aria-label="Nächste Frage">→</button></div>
         <p class="hlq" id="hlQ"></p>
         <div class="secret"><span class="mut small">Lösung (nur du siehst das)</span><b id="hlA"></b></div>
-        <p class="mut small note" id="hlNote" hidden></p>
+        <p class="mut small note" id="hlNote" hidden></p><button type="button" class="linkbtn prep" id="hlRep" hidden>Diese Frage melden</button>
         <div class="fp-row"><label for="hlPts" style="margin:0">Punkte</label><input id="hlPts" type="number" min="1" step="1" style="width:110px"><span class="sp"></span><button class="btn pri" id="hlGo">Frage stellen</button></div>
       </div>
       <div id="hPk" class="freepanel pkpanel" hidden>
@@ -310,7 +313,7 @@
           <p class="mut pmnote" id="pMediaNote" hidden></p>
           <form class="pform" id="pDDF" hidden><label for="pDDIn">Einsatz: <span id="pDDMax"></span></label><div class="prow"><input id="pDDIn" type="number" inputmode="numeric" min="5"><button class="btn pri" type="submit">Setzen</button></div></form>
           <form class="pform" id="pAnsF" hidden><label for="pAnsIn">Deine Antwort</label><div class="prow"><input id="pAnsIn" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri" type="submit">Antworten</button></div><button type="button" class="btn sm" id="pPass">Passen</button></form>
-          <div class="pa" id="pAns" hidden></div>
+          <div class="pa" id="pAns" hidden></div><button type="button" class="linkbtn prep" id="pRep" hidden>Frage melden</button>
           <div class="patt" id="pAtt"></div>
         </div>
         <button class="btn pri pnext" id="pNext" hidden>Weiter</button>
@@ -533,6 +536,31 @@
     </form>
   </div>
 </div>
+<div class="modal" id="mRep" hidden>
+  <div class="sheet sm">
+    <div class="shd"><h3>Frage melden</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div class="repq"><b id="rpQ"></b><span class="mut small" id="rpA"></span></div>
+    <form id="rpForm" class="rpform">
+      <div><label for="rpWhy">Was ist falsch?</label><textarea id="rpWhy" maxlength="1000" required placeholder="z. B. Die Antwort stimmt nicht, die Frage ist abgeschnitten …"></textarea></div>
+      <div><label for="rpFix">Richtige Antwort (falls du sie weißt)</label><input id="rpFix" maxlength="400"></div>
+      <div class="sft"><span class="mut small" id="rpInfo"></span><span class="sp"></span><button type="submit" class="btn pri">Melden</button></div>
+    </form>
+    <div id="rpLogin" hidden><p class="mut" style="margin:0">Zum Melden musst du mit Google angemeldet sein. So kann ich nachfragen, falls etwas unklar ist.</p><div class="sft"><button class="btn pri" id="rpSignIn">Mit Google anmelden</button></div></div>
+  </div>
+</div>
+<div class="modal" id="mPlay" hidden>
+  <div class="sheet sm">
+    <div class="shd"><h3 id="plHead">Spielen</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div class="plctl" id="plCtl">
+      <button class="mode" data-ctl="alone"><b>Allein üben</b><span>Du spielst durch, tippst deine Antworten und siehst sofort, ob sie stimmen.</span></button>
+      <button class="mode" data-ctl="auto"><b>Mit Freunden</b><span>Du bist Gastgeber und spielst mit. Antworten werden automatisch geprüft.</span></button>
+      <button class="mode" data-ctl="mod"><b>Mit Moderator</b><span>Du leitest die Show, siehst die Lösungen und entscheidest, was richtig ist.</span></button>
+    </div>
+    <div class="row" id="plOpts"><div style="flex:0 1 auto" id="plModeW"><label>Spielen als</label><div class="seg"><label><input type="radio" name="plMode" value="solo" checked>Jeder für sich</label><label><input type="radio" name="plMode" value="team">Teams</label></div></div>
+      <div style="flex:1 1 200px" id="plRuleW"><label class="chk" style="margin-top:22px"><input type="checkbox" id="plRule" checked> Wer am Zug ist, antwortet zuerst</label></div></div>
+    <div class="sft"><span class="sp"></span><button class="btn pri" id="plGo">Raum öffnen</button></div>
+  </div>
+</div>
 <div class="modal" id="mPick" hidden>
   <div class="sheet">
     <div class="shd"><h3>Aus deinen Fragen</h3><button class="x" data-close aria-label="Schließen">×</button></div>
@@ -569,10 +597,10 @@
 <input type="file" id="fileIn" accept="image/*" hidden>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js?v=1797609441"></script>
+<script src="config.js?v=1797609858"></script>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="packs.js?v=1797609441"></script>
-<script src="app.js?v=1797609441"></script>
+<script src="packs.js?v=1797609858"></script>
+<script src="app.js?v=1797609858"></script>
 </body>
 </html>

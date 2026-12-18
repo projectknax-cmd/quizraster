@@ -147,7 +147,7 @@ async function listBoards(){try{return(await IDB.all('boards')).filter(b=>b&&b.k
 const PACKS=Array.isArray(window.QR_PACKS)?window.QR_PACKS:[];const PACKD=new Map();
 async function loadPack(id){const p=PACKS.find(x=>x.id===id);if(!p)return null;if(PACKD.has(id))return PACKD.get(id);const pr=fetch(p.file).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{PACKD.delete(id);throw e});PACKD.set(id,pr);return pr}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-async function poolQs(){const out=[];for(const P of PACKS.filter(p=>(p.game||'list')==='list'&&p.pool!==false)){const D=await loadPack(P.id).catch(()=>null);if(!D)continue;for(const e of D.eps)for(const q of e.qs)if(q[0]&&q[1])out.push({q:q[0],a:q[1],h:q[2]||'',src:P})}return out}
+async function poolQs(){const out=[];if(!BANK)await loadBank();const HS=hiddenSet();for(const P of PACKS.filter(p=>(p.game||'list')==='list'&&p.pool!==false)){const D=await loadPack(P.id).catch(()=>null);if(!D)continue;for(const e of D.eps)for(const q of e.qs)if(q[0]&&q[1]&&!HS.has(hideKey(P.id,q[0])))out.push({q:q[0],a:q[1],h:q[2]||'',src:P})}return out}
 const qKey=v=>String(v||'').toLowerCase().replace(/\s+/g,' ').trim();
 async function fillList(L,n){const have=new Set(L.qs.map(x=>qKey(x.q)));const pool=shuffle((await poolQs()).filter(x=>!have.has(qKey(x.q))));const add=pool.slice(0,Math.max(0,n));
   L.qs=L.qs.filter(q=>q.q||q.a||q.qi).concat(add.map(x=>({q:x.q,a:x.a,h:x.h,qi:'',ai:''})));if(add.length&&!L.note){const src=[...new Set(add.map(x=>x.src))];L.note=src.map(P=>P.note||P.title).join(' ')}return add.length}
@@ -158,8 +158,8 @@ async function fillBoard(Bd){const sets=[Bd.cats].concat(Bd.rounds===2&&Bd.cats2
 function makeQuiz(g,tid){if(g==='list'){const t=TPL.list.find(x=>x.id===tid)||TPL.list[1];return normList({title:'Neues Quiz – '+t.goal+' Fragen',goal:t.goal,qs:[{q:'',a:''}]})}
   let b;if(tid==='b4'){b=newBoard(4,4,100);b.nofin=true}else if(tid==='b2'){b=newBoard(6,5,100);b.rounds=2;b.cats2=Array.from({length:6},(_,i)=>({name:'Kategorie '+(i+1),t:'classic',clues:Array.from({length:5},(_,r)=>blankClue((r+1)*200))}))}else b=newBoard(5,5,100);
   b.title='Neues Jeopardy';return normBoard(b)}
-async function packList(ref){/* ref: pk:<pack>:<ep|mix> */const m=/^pk:([\w-]+):(\d+|mix)$/.exec(ref||'');if(!m)return null;const P=PACKS.find(x=>x.id===m[1]);const D=await loadPack(m[1]);if(!P||!D)return null;
-  if(m[2]==='mix'){const all=D.eps.flatMap(e=>e.qs.map(q=>({q:q[0],a:q[1],h:[q[2],e.t].filter(Boolean).join(' · ')})));return normList({id:'pk'+uid(8),title:P.title,note:P.note,qs:shuffle(all).slice(0,50)})}
+async function packList(ref){/* ref: pk:<pack>:<ep|mix> */const m=/^pk:([\w-]+):(\d+|mix)$/.exec(ref||'');if(!m)return null;const P=PACKS.find(x=>x.id===m[1]);const D=await loadPack(m[1]);if(!P||!D)return null;if(!BANK)await loadBank();const HS=hiddenSet();
+  if(m[2]==='mix'){const all=D.eps.flatMap(e=>e.qs.filter(q=>!HS.has(hideKey(P.id,q[0]))).map(q=>({q:q[0],a:q[1],h:[q[2],e.t].filter(Boolean).join(' · ')})));return normList({id:'pk'+uid(8),title:P.title,note:P.note,qs:shuffle(all).slice(0,50)})}
   const e=D.eps[+m[2]];if(!e)return null;return normList({id:'pk'+uid(8),title:e.t,note:P.note,yt:e.yt,qs:e.qs.map(q=>({q:q[0],a:q[1],h:q[2]||''}))})}
 async function ensureSample(){if(LS.get('qr.seeded',false))return;try{const all=await IDB.all('boards');if(!all.length){const sb=sampleBoard();LS.set('qr.sampleId',sb.id);await IDB.put('boards',sb)}LS.set('qr.seeded',true)}catch{}}
 
@@ -186,7 +186,7 @@ let RUNS=new Map();
 async function loadRuns(){const m=new Map();try{for(const r of await IDB.all('sessions')){if(!r||!r.S||r.code.startsWith('B:')||r.S.status==='end'||!r.S.boardId)continue;const o=m.get(r.S.boardId);if(!o||(r.S.updatedAt||0)>(o.S.updatedAt||0))m.set(r.S.boardId,r)}}catch{}RUNS=m}
 const fileName=t=>(t.replace(/[^\wäöüÄÖÜß -]/g,'').trim().replace(/\s+/g,'-')||'board')+'.quizraster.json';
 $('#boardList').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const id=t.dataset.play||t.dataset.dup||t.dataset.del||t.dataset.exp;const b=BOARDS.find(x=>x.id===id);if(!b)return;
-  if(t.dataset.play){ac();if(b.kind==='list'||b.kind==='poker')createRoom({name:b.title,game:b.kind,listRef:'own:'+b.id});else createRoom({name:b.title,boardId:b.id})}
+  if(t.dataset.play){openPlay(b)}
   else if(t.dataset.exp)download(fileName(b.title),JSON.stringify(b.kind==='list'?{app:'quizraster',v:1,list:b}:b.kind==='poker'?{app:'quizraster',v:1,poker:b}:{app:'quizraster',v:1,board:b}));
   else if(t.dataset.dup){const n=clone(b);n.id=uid(10);n.title=b.title+' (Kopie)';n.createdAt=n.updatedAt=Date.now();try{await IDB.put('boards',n);enterBoards()}catch(err){storeErr(err)}}
   else if(t.dataset.del&&await ask({title:'„'+b.title+'“ löschen?',text:'Das Quiz wird gelöscht'+(Cloud.user?', auch aus deinem Konto':'')+'. Deine Fragen bleiben im Reiter „Fragen“.',ok:'Löschen',danger:true})){await IDB.del('boards',b.id).catch(()=>{});enterBoards()}});
@@ -308,7 +308,7 @@ $('#lAdd').addEventListener('click',()=>{if(!EL)return;EL.qs.push(EL.kind==='pok
 $('#lBulkBtn').addEventListener('click',()=>{$('#lBulk').hidden=false;$('#lBulkIn').focus()});$('#lBulkNo').addEventListener('click',()=>{$('#lBulk').hidden=true});
 $('#lBulkGo').addEventListener('click',()=>{if(!EL)return;if(EL.kind==='poker'){const qs=$('#lBulkIn').value.split('\n').map(l=>l.split(/\t|;|\|/).map(x=>x.trim())).filter(r=>r[0]&&parseNum(r[1])!=null).map(r=>({q:r[0],a:r[1],u:r[2]||'',h:r[3]||r[4]?[r[3]||'',r[4]||'']:genTips(r[1],undefined,{q:r[0],u:r[2]}),bid:''}));if(!qs.length){toast('Keine Fragen erkannt. Pro Zeile: Frage; Antwort (Zahl); Einheit; Tipp 1; Tipp 2');return}EL.qs=EL.qs.filter(q=>q.q||q.a).concat(qs);$('#lBulkIn').value='';$('#lBulk').hidden=true;lAfterAdd(qs.length);return}const items=parseQA($('#lBulkIn').value,null);if(!items.length){toast('Keine Fragen erkannt. Frage und Antwort mit Tab, ; oder | trennen.');return}EL.qs=EL.qs.filter(q=>q.q||q.a).concat(items.map(x=>({q:x.q,a:x.a,h:x.h||'',qi:'',ai:''})));$('#lBulkIn').value='';$('#lBulk').hidden=true;renderLRows();lMark();toast(items.length+' Fragen hinzugefügt')});
 $('#lExport').addEventListener('click',async()=>{if(!EL)return;await saveList();download(fileName(EL.title),JSON.stringify(EL.kind==='poker'?{app:'quizraster',v:1,poker:EL}:{app:'quizraster',v:1,list:EL}))});
-$('#lPlay').addEventListener('click',async()=>{if(!EL)return;await saveList();await bankSync(EL);await IDB.put('boards',EL).catch(()=>{});ac();createRoom({name:EL.title,game:EL.kind,listRef:'own:'+EL.id})});
+$('#lPlay').addEventListener('click',async()=>{if(!EL)return;await saveList();await bankSync(EL);await IDB.put('boards',EL).catch(()=>{});openPlay(EL)});
 
 /* ================= editor ================= */
 let EB=null,eDirty=false,eTimer=null,ET=1;
@@ -356,7 +356,7 @@ $('#eAddCat').addEventListener('click',()=>{if(!EB)return;const cs=EBC();if(cs.l
 $('#eAddRow').addEventListener('click',()=>{if(!EB)return;const cs=EBC(),R=ERows();if(R>=12){toast('Maximal 12 Reihen.');return}const s=+$('#eStep').value*(ET===2?2:1);cs.forEach(c=>c.clues.push(blankClue((R+1)*s)));renderGrid();markDirty()});
 $('#eDelRow').addEventListener('click',async()=>{if(!EB)return;const cs=EBC(),R=ERows();if(R<2){toast('Mindestens eine Reihe.');return}if(cs.some(c=>filled(c.clues[R-1]))&&!(await ask({title:'Letzte Reihe löschen?',text:'Die Fragen der untersten Reihe gehen verloren.',ok:'Löschen',danger:true})))return;cs.forEach(c=>c.clues.pop());renderGrid();markDirty()});
 $('#eVals').addEventListener('click',()=>{if(!EB)return;const s=+$('#eStep').value*(ET===2?2:1);EBC().forEach(c=>c.clues.forEach((q,r)=>q.v=(r+1)*s));renderGrid();markDirty()});
-$('#ePlay').addEventListener('click',async()=>{if(!EB)return;await saveEdit();BOARDS=await listBoards();ac();createRoom({name:EB.title,boardId:EB.id})});
+$('#ePlay').addEventListener('click',async()=>{if(!EB)return;await saveEdit();BOARDS=await listBoards();openPlay(clone(EB))});
 $('#eExport').addEventListener('click',()=>{if(EB)download(fileName(EB.title),JSON.stringify({app:'quizraster',v:1,board:EB}))});
 let MC=null;const curQ=()=>EBC()[MC.c].clues[MC.r],curT=()=>EBC()[MC.c].t;
 function openEClue(c,r){MC={c,r};fillClue();openModal('mClue');setTimeout(()=>(curT()==='draw'?$('#mcA'):$('#mcQ')).focus(),40)}
@@ -491,14 +491,16 @@ async function renderRooms(){let L=[];try{L=(await IDB.all('sessions')).filter(x
 $('#roomList').addEventListener('click',async e=>{const b=e.target.closest('[data-delroom]');if(!b)return;const c=b.dataset.delroom;if(await ask({title:'Raum '+c+' löschen?',text:'Punktestände gehen verloren. Das Board bleibt.',ok:'Löschen',danger:true})){await IDB.del('sessions',c).catch(()=>{});await IDB.del('sessions','B:'+c).catch(()=>{});renderRooms()}});
 async function createRoom({name,boardId,game='board',mode='solo',rule=true,ctl=CTL,listRef=''}){if(game==='free')ctl='mod';if(ctl==='alone')mode='solo';
   let b=null;if(game==='list'){try{if(listRef.startsWith('own:')){const r=await IDB.get('boards',listRef.slice(4));b=r&&r.kind==='list'?normList(r):null}else b=await packList(listRef)}catch(e){console.warn(e)}
-    if(!b||!b.qs.filter(q=>q.q||q.qi).length){toast(b?'Das Quiz hat noch keine Fragen.':'Quiz konnte nicht geladen werden.');return}b.qs=b.qs.filter(q=>q.q||q.qi)}
+    if(b&&listRef.startsWith('own:')){if(!BANK)await loadBank();const off=new Set(BANK.qs.filter(x=>x.off).map(x=>x.id));b.qs=b.qs.filter(q=>!q.bid||!off.has(q.bid))}
+    if(!b||!b.qs.filter(q=>q.q||q.qi).length){toast(b?'Das Quiz hat keine (aktiven) Fragen.':'Quiz konnte nicht geladen werden.');return}b.qs=b.qs.filter(q=>q.q||q.qi)}
   if(game==='poker'){if(ctl==='alone')ctl='auto';mode='solo';try{b=listRef.startsWith('own:')?normPoker(await IDB.get('boards',listRef.slice(4))||{}):await pkPack(listRef)}catch(e){console.warn(e)}
+    if(b&&listRef.startsWith('own:')){if(!BANK)await loadBank();const off=new Set(BANK.qs.filter(x=>x.off).map(x=>x.id));b.qs=b.qs.filter(q=>!q.bid||!off.has(q.bid))}
     if(b)b.qs=b.qs.filter(pkOk);if(!b||!b.qs.length){toast(b?'Das Quiz hat noch keine Fragen mit Zahl als Antwort.':'Quiz konnte nicht geladen werden.');return}}
   if(game==='board'){b=BOARDS.find(x=>x.id===boardId)||(await listBoards()).find(x=>x.id===boardId);if(!b){b=sampleBoard();await IDB.put('boards',b).catch(()=>{})}}
   try{let code='';for(let i=0;i<20;i++){const c=mkCode();if(!(await IDB.get('sessions',c))){code=c;break}}
     const t=Date.now();const S={code,ctl,li:0,lused:{},name:name||(b?b.title:ctl==='alone'?'Training':'Buzzer-Runde'),game,boardId:b?b.id:'',boardTitle:b?b.title:'',mode:mode==='team'?'team':'solo',ents:{},devs:{},avs:{},kick:{},turn:null,used:{},cur:null,buzz:{open:false,q:[],x:[],ex:null},fin:null,status:'play',hist:[],
       hostP:{n:ME.prof.n||'Spielleiter',emo:ME.prof.emo},set:{timer:ctl==='mod'?0:15,atime:BZD().atime,bsnd:BZD().bsnd,hideB:BZD().hideB,hideA:BZD().hideA,hideAll:BZD().hideAll,ftime:45,auto:true,neg:true,phone:true,rule:!!rule,sound:true},hostCrop:{z:1,x:0,y:0},rules:normRules(b&&b.rules,game==='list'?'list':'board'),createdAt:t,updatedAt:t};
-    if(game==='poker')S.pk=pkInit(b);
+    if(game==='poker')S.pk=pkInit(b);S.src=listRef.startsWith('pk:')?listRef.split(':')[1]:'own';
     if(ME.prof.img)S.avs.host=ME.prof.img;const bd=LS.get('qr.bsndData','');if(okSnd(bd))S.bsndD=bd;
     if(ctl!=='mod'&&S.mode==='solo'){S.ents[ME.pid]={n:ME.prof.n||'Ich',s:S.pk?S.pk.set.chips:0,c:0,j:t,ph:1};S.devs[ME.pid]={n:ME.prof.n||'Ich',e:ME.pid,j:t,emo:ME.prof.emo,cam:false,crop:{z:1,x:0,y:0}};S.turn=ME.pid;if(ME.prof.img)S.avs[ME.pid]=ME.prof.img}
     if(S.mode==='team'){['Team A','Team B'].forEach((n,i)=>S.ents['T'+uid(8)]={n,s:0,c:i,j:t+i,ph:0});S.turn=Object.keys(S.ents)[0]}
@@ -634,12 +636,12 @@ function pubState(stage){const show=stage||devShow(),C=S.cur,q=curClue(),F=S.fin
     host:{n:S.hostP.n,emo:S.hostP.emo,cam:!!HCAM.stream,crop:S.hostCrop},stages:stageIds(),cur,buzz:{open:S.buzz.open,q:S.buzz.q,x:S.buzz.x,ex:S.buzz.ex},
     tm:TMI?{d:TMI.dur,r:TMI.end-Date.now(),k:TMI.kind}:null,
     fin:F&&S.status==='final'?{k:F.k,ph:F.phase,cat:F.cat,txt:show&&(F.phase==='q'||F.phase==='a')?B.fin.q:'',img:show&&(F.phase==='q'||F.phase==='a')&&B.fin.qi?'f'+F.k:'',ans:F.ans&&show?B.fin.a:'',aimg:F.ans&&show&&B.fin.ai?'g'+F.k:'',wd:Object.keys(F.w),ad:Object.keys(F.a),w:F.phase==='a'?F.w:{},a:F.phase==='a'?F.a:{},res:F.res,fv:Object.fromEntries(Object.entries(F.v||{}).map(([e,v])=>[e,Object.keys(v)]))}:null};
-  if(S.game==='poker')P.pk=pkPub(stage?'stage':null);
+  if(S.game==='poker')P.pk=pkPub(stage?'stage':null);P.src=S.src||'own';
   if(stage)P.snd=!!S.set.sound;if((stage||PLAY())&&B&&S.game==='board'&&B.cats){P.board={cats:B.cats.map(c=>c.name),vals:B.cats[0]?B.cats[0].clues.map((_,r)=>B.cats.map(c=>c.clues[r].v)):[],blank:B.cats.map(c=>c.clues.map(q=>!filled(q)||(PLAY()&&c.t==='draw'))),used:S.used}}
   return P}
 
 /* host rendering */
-function renderHList(){const on=isList();$('#hList').hidden=!on;if(!on)return;{const R=RU(),need=R.r==='v'||R.m==='v'||R.o==='v';$('#hlPts').hidden=$('label[for=hlPts]').hidden=!need}const N=B.qs.length,li=Math.max(0,Math.min(N-1,S.li|0)),q=B.qs[li],done=Object.keys(S.lused).length;
+function renderHList(){const on=isList();$('#hList').hidden=!on;if(!on)return;$('#hlRep').hidden=!['pietsmiet','schmobin','quizraster'].includes(S.src);{const R=RU(),need=R.r==='v'||R.m==='v'||R.o==='v';$('#hlPts').hidden=$('label[for=hlPts]').hidden=!need}const N=B.qs.length,li=Math.max(0,Math.min(N-1,S.li|0)),q=B.qs[li],done=Object.keys(S.lused).length;
   $('#hlNum').textContent='Frage '+(li+1)+' / '+N;$('#hlLeft').textContent=done+' gespielt'+(S.lused[li]?' · diese Frage war schon dran':'');$('#hlQ').textContent=q.q;$('#hlA').textContent=q.a+(q.h?'  ('+q.h+')':'');
   $('#hlNote').textContent=[B.note,B.yt?'Folge: '+B.yt:''].filter(Boolean).join(' · ');$('#hlNote').hidden=!B.note&&!B.yt;if(document.activeElement!==$('#hlPts'))$('#hlPts').value=S.lpts||B.pts||1;$('#hlGo').disabled=!!S.cur||S.status!=='play'}
 $('#hlPrev').addEventListener('click',()=>{if(!isList()||S.cur)return;S.li=Math.max(0,(S.li|0)-1);commit()});
@@ -1071,7 +1073,8 @@ function onPMsg(m){if(!m||typeof m!=='object')return;
   else if(m.t==='full'){pKicked=true;setPStat('Das ist ein Einzeltraining. Beitreten geht hier nicht.');$('#pBuzz').disabled=true}
   else if(m.t==='img'&&typeof m.k==='string'&&safeSrc(m.d)){PIMG.set(m.k,m.d);if(PIMG.size>12)PIMG.delete(PIMG.keys().next().value);renderPlayer()}
   else if(m.t==='kicked'){pKicked=true;PCAM.stop();setPStat('Du wurdest aus dem Raum entfernt.');$('#pBuzz').disabled=true}}
-function renderPlayer(){if(curView!=='player'||!PS||pKicked)return;const play=!!PS.ctl&&PS.ctl!=='mod';$('.player').classList.toggle('play',play);if(PS.game==='poker'){renderPPk(PS);return}$('#pPk').hidden=true;if(play){renderPlay(PS);return}
+function renderPlayer(){renderPlayer0();if(PS){const C=PS.cur;$('#pRep').hidden=!(C&&C.ph==='a'&&C.ans&&['pietsmiet','schmobin','quizraster'].includes(PS.src))}}
+function renderPlayer0(){if(curView!=='player'||!PS||pKicked)return;const play=!!PS.ctl&&PS.ctl!=='mod';$('.player').classList.toggle('play',play);if(PS.game==='poker'){renderPPk(PS);return}$('#pPk').hidden=true;if(play){renderPlay(PS);return}
   ['#pBoard','#pAnsF','#pDDF','#pNext'].forEach(x=>$(x).hidden=true);$('#pAtt').innerHTML='';$('#pRank').hidden=false;
   const st=PS,stat=$('#pStat'),bz=$('#pBuzz'),eid=myEntry(),me=eid&&st.ents[eid];
   $('#pScore').textContent=me?fmt(me.s):'–';$('#pTeam').textContent=st.mode==='team'&&me?'Team: '+me.n:'';$('#pTeam').hidden=!(st.mode==='team'&&me);
@@ -1226,6 +1229,9 @@ const FSAPI={
   async setMeta(uid,id,m){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).set(m)},
   async setPart(uid,id,pid,d){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).set({d})},
   async getPart(uid,id,pid){const db=await fsInit(),x=await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).get();return x.exists?x.data().d:null},
+  async report(d){await fbInit();const db=await fsInit();await db.collection('reports').add(d)},
+  async reports(){await fbInit();const db=await fsInit(),snap=await db.collection('reports').orderBy('at','desc').limit(300).get(),out=[];snap.forEach(x=>out.push(Object.assign({id:x.id},x.data())));return out},
+  async delReport(id){await fbInit();const db=await fsInit();await db.collection('reports').doc(id).delete()},
   async delPart(uid,id,pid){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).delete()}};
 Cloud.api=FSAPI;
 const PART=900000;
@@ -1268,7 +1274,7 @@ async function cloudSync(){if(!Cloud.user)return;if(Cloud.busy){Cloud.again=true
     LS.set('qr.own',own);Cloud.dirty.clear()}
   catch(e){ok=false;cloudErr(e)}finally{Cloud.busy=false;if(ok)setAcctSt('ok');if(changed&&curView==='boards')enterBoards();if(Cloud.again){Cloud.again=false;setTimeout(cloudPush,300)}}}
 function cloudErr(e){console.warn('Cloud',e);const c=e&&e.code||'';Cloud.err=c==='permission-denied'?'Kein Zugriff (Regeln)':c==='resource-exhausted'?'Tageslimit erreicht, morgen geht es weiter':c==='unavailable'||!navigator.onLine?'Offline – wird später abgeglichen':'Abgleich fehlgeschlagen';setAcctSt('err')}
-function onUser(u){const was=Cloud.user&&Cloud.user.uid;Cloud.user=u||null;LS.set('qr.login',!!u);if(!u){Cloud.R=new Map();Cloud.last=0;Cloud.dirty.clear();Cloud.st=''}renderAcct();if(u&&u.uid!==was)cloudSync()}
+function onUser(u){const was=Cloud.user&&Cloud.user.uid;Cloud.user=u||null;LS.set('qr.login',!!u);if(curView==='fragen'){qbTabs();if(QBTAB==='own')renderQB()}if(!u){Cloud.R=new Map();Cloud.last=0;Cloud.dirty.clear();Cloud.st=''}renderAcct();if(u&&u.uid!==was)cloudSync()}
 async function signIn(){try{const auth=await fbInit();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await auth.signInWithPopup(p)}
   catch(e){const c=e&&e.code||'';console.warn(e);if(/popup-closed|cancelled-popup/.test(c))return;
     toast(c==='auth/popup-blocked'?'Das Anmeldefenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.':c==='auth/unauthorized-domain'?'Anmelden geht nur auf der offiziellen Quizraster-Seite.':c==='auth/network-request-failed'?'Keine Verbindung zu Google.':'Anmelden hat nicht geklappt.',5000)}}
@@ -1491,8 +1497,8 @@ const QT={list:'Buzzer-Quiz',board:'Jeopardy',poker:'Quizpoker'};
 const kindOf=d=>d&&d.kind==='list'?'list':d&&d.kind==='poker'?'poker':'board';
 function normBank(b){b=b&&typeof b==='object'?b:{};const s=(v,n=1000)=>typeof v==='string'?v.slice(0,n):(v==null?'':String(v).slice(0,n));const seen=new Set();
   const qs=(Array.isArray(b.qs)?b.qs:[]).slice(0,20000).map(x=>{x=x&&typeof x==='object'?x:{};let id=validId(x.id)?x.id:uid(10);if(seen.has(id))id=uid(10);seen.add(id);const t=Array.isArray(x.t)?x.t:[];
-    return{id,q:s(x.q),a:s(x.a,400),h:s(x.h,200),u:s(x.u,30),t:[s(t[0],300),s(t[1],300)],cat:s(x.cat,80),src:x.src==='sys'?'sys':'own',at:Number(x.at)||Date.now()}}).filter(x=>x.q);
-  return{id:'QBANK',kind:'bank',title:'Fragen',qs,createdAt:Number(b.createdAt)||Date.now(),updatedAt:Number(b.updatedAt)||Date.now()}}
+    return{id,q:s(x.q),a:s(x.a,400),h:s(x.h,200),u:s(x.u,30),t:[s(t[0],300),s(t[1],300)],cat:s(x.cat,80),src:x.src==='sys'?'sys':'own',off:!!x.off,at:Number(x.at)||Date.now()}}).filter(x=>x.q);
+  return{id:'QBANK',kind:'bank',title:'Fragen',qs,hide:(Array.isArray(b.hide)?b.hide:[]).filter(x=>typeof x==='string').slice(0,50000).map(x=>x.slice(0,400)),createdAt:Number(b.createdAt)||Date.now(),updatedAt:Number(b.updatedAt)||Date.now()}}
 let BANK=null;
 async function loadBank(){try{BANK=normBank(await IDB.get('boards','QBANK'))}catch{BANK=normBank(null)}return BANK}
 async function saveBank(){if(!BANK)return;BANK.updatedAt=Date.now();try{await IDB.put('boards',BANK)}catch(e){storeErr(e)}}
@@ -1532,26 +1538,87 @@ async function readImport(f){let txt='';try{txt=await f.text()}catch{toast('Date
   const items=o.list||Array.isArray(o.qs)?normList(o.list||o).qs:parseQA(txt,o);return items.length?normList({title:name,qs:items}):null}
 
 /* --- Reiter „Fragen“ --- */
-let QBN=100,qbT=null;const qbDirty=new Set();
-async function enterFragen(){showView('fragen');const tok=viewTok;await loadBank();BOARDS=await listBoards();if(tok!==viewTok)return;QBN=100;renderQB();cleanup.push(()=>{if(qbDirty.size)qbFlush()})}
+// Eigene Fragen (bearbeitbar), Fragen aus den Paketen (nur ansehen, ausblenden, melden), für den Betreiber: Meldungen.
+const ADMIN='officialhoschi@gmail.com';
+const isAdmin=()=>!!(Cloud.user&&Cloud.user.email===ADMIN&&Cloud.user.emailVerified!==false);
+let QBN=100,qbT=null,QBTAB='own',QBPACK=new Map(),QBREP=null;const qbDirty=new Set();
+const hideKey=(src,q)=>src+'|'+qKey(q);
+function hiddenSet(){return new Set(BANK&&BANK.hide||[])}
+async function setHidden(key,on){if(!BANK)await loadBank();const S2=new Set(BANK.hide||[]);if(on)S2.add(key);else S2.delete(key);BANK.hide=[...S2];await saveBank()}
+async function packRows(src){if(QBPACK.has(src))return QBPACK.get(src);let rows=[];
+  if(src==='quizraster'){for(const P of PACKS.filter(p=>p.game==='poker'||p.id==='quizraster')){const D=await loadPack(P.id).catch(()=>null);if(D&&Array.isArray(D.qs))rows=rows.concat(D.qs.map(q=>({q:q.q,a:q.a+(q.u?' '+q.u:''),ctx:P.title})))}}
+  else{const D=await loadPack(src).catch(()=>null);if(D&&D.eps)for(const e of D.eps)for(const q of e.qs)rows.push({q:q[0],a:q[1],ctx:[e.t,q[2]].filter(Boolean).join(' · ')})}
+  QBPACK.set(src,rows);return rows}
+async function enterFragen(){showView('fragen');const tok=viewTok;await loadBank();BOARDS=await listBoards();if(tok!==viewTok)return;QBN=100;qbTabs();renderQB();cleanup.push(()=>{if(qbDirty.size)qbFlush()})}
+function qbTabs(){$('#qbRepTab').hidden=!isAdmin();if(QBTAB==='reports'&&!isAdmin())QBTAB='own';$$('#qbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===QBTAB));
+  const own=QBTAB==='own',rep=QBTAB==='reports';$('#qbAdd').hidden=!own;$('#qbBar').hidden=rep;$('#qbFilter').querySelector('[value=num]').hidden=!own;
+  $('#qbHead').textContent=own?'Deine Fragen':rep?'Gemeldete Fragen':QBTAB==='pietsmiet'?'Fragen von PietSmiet':QBTAB==='schmobin'?'Fragen von Schmobin':'Fragen von Quizraster';
+  $('#qbNote').textContent=own?'Fragen, die du selbst hinzugefügt hast. Änderungen landen auch in den Quizzen, die diese Frage benutzen.':rep?'Meldungen von Spielern. Nur du siehst diese Liste.':'Ausgeblendete Fragen kommen in deinen Spielen nicht mehr dran. Falsche Fragen kannst du melden.'}
 function qbUse(){const m=new Map();for(const d of BOARDS)for(const it of quizItems(d))if(it.ref.bid)m.set(it.ref.bid,(m.get(it.ref.bid)||0)+1);return m}
-function qbMatch(){const s=qKey($('#qbSearch').value),f=$('#qbFilter').value;return BANK.qs.filter(e=>(f==='all'||f==='own'&&e.src==='own'||f==='sys'&&e.src==='sys'||f==='num'&&parseNum(e.a)!=null)&&(!s||qKey(e.q+' '+e.a+' '+e.cat).includes(s))).sort((a,b)=>b.at-a.at)}
-async function renderQB(){if(!BANK)return;if(!BOARDS.length)BOARDS=await listBoards();const U=qbUse(),L=qbMatch(),show=L.slice(0,QBN);
-  $('#qbCount').textContent=L.length===BANK.qs.length?BANK.qs.length+' Fragen':L.length+' von '+BANK.qs.length+' Fragen';
-  $('#qbList').innerHTML=show.length?show.map(e=>{const num=parseNum(e.a)!=null,u=U.get(e.id)||0;
-    return`<div class="qbrow" data-id="${esc(e.id)}"><textarea data-f="q" rows="2" placeholder="Frage">${esc(e.q)}</textarea><input data-f="a" placeholder="Antwort" value="${esc(e.a)}"><input data-f="h" placeholder="Hinweis (optional)" value="${esc(e.h)}">
-      <span class="qbmeta"><span class="tag">${e.src==='sys'?'Quizraster':'Eigene'}</span>${e.cat?`<span class="mut small">${esc(e.cat)}</span>`:''}<span class="mut small">${u?'in '+u+(u===1?' Quiz':' Quizzen'):'in keinem Quiz'}</span><button class="btn sm danger" data-del aria-label="Frage löschen">Löschen</button></span>
-      ${num?`<div class="qbpk"><span class="mut small">Für Quizpoker</span><input data-f="u" placeholder="Einheit" value="${esc(e.u)}"><input data-f="t0" placeholder="Tipp 1" value="${esc(e.t[0])}"><input data-f="t1" placeholder="Tipp 2" value="${esc(e.t[1])}"></div>`:''}</div>`}).join(''):`<div class="empty">${BANK.qs.length?'Keine Fragen gefunden.':'Noch keine Fragen. Sobald du Fragen in ein Quiz aufnimmst, landen sie hier.'}</div>`;
-  $('#qbMore').hidden=L.length<=QBN}
+async function renderQB(){if(!BANK)return;const L=$('#qbList');
+  if(QBTAB==='reports'){await renderReports();return}
+  const s=qKey($('#qbSearch').value),f=$('#qbFilter').value,H=hiddenSet();
+  if(QBTAB==='own'){const U=qbUse();const all=BANK.qs.filter(e=>e.src==='own'),M=all.filter(e=>(f==='all'||f==='on'&&!e.off||f==='off'&&e.off||f==='num'&&parseNum(e.a)!=null)&&(!s||qKey(e.q+' '+e.a+' '+e.cat).includes(s))).sort((a,b)=>b.at-a.at);
+    $('#qbCount').textContent=M.length===all.length?all.length+' Fragen':M.length+' von '+all.length+' Fragen';
+    L.innerHTML=M.length?M.slice(0,QBN).map(e=>{const num=parseNum(e.a)!=null,u=U.get(e.id)||0;
+      return`<div class="qbrow${e.off?' off':''}" data-id="${esc(e.id)}"><textarea data-f="q" rows="2" placeholder="Frage">${esc(e.q)}</textarea><input data-f="a" placeholder="Antwort" value="${esc(e.a)}"><input data-f="h" placeholder="Hinweis (optional)" value="${esc(e.h)}">
+        <span class="qbmeta">${e.cat?`<span class="mut small">${esc(e.cat)}</span>`:''}<span class="mut small">${u?'in '+u+(u===1?' Quiz':' Quizzen'):'in keinem Quiz'}${e.off?' · ausgeblendet':''}</span><span class="sp"></span><button class="btn sm" data-off>${e.off?'Einblenden':'Ausblenden'}</button><button class="btn sm danger" data-del>Löschen</button></span>
+        ${num?`<div class="qbpk"><span class="mut small">Für Quizpoker</span><input data-f="u" placeholder="Einheit" value="${esc(e.u)}"><input data-f="t0" placeholder="Tipp 1" value="${esc(e.t[0])}"><input data-f="t1" placeholder="Tipp 2" value="${esc(e.t[1])}"></div>`:''}</div>`}).join(''):`<div class="empty">${all.length?'Keine Fragen gefunden.':'Noch keine eigenen Fragen. Sobald du in einem Quiz eigene Fragen einträgst, landen sie hier.'}</div>`;
+    $('#qbMore').hidden=M.length<=QBN;return}
+  L.innerHTML='<div class="empty">Lade Fragen …</div>';const src=QBTAB,tok=viewTok;const rows=await packRows(src);if(tok!==viewTok||QBTAB!==src)return;
+  const M=rows.filter(r=>{const off=H.has(hideKey(src,r.q));return(f==='all'||f==='num'||f==='on'&&!off||f==='off'&&off)&&(!s||qKey(r.q+' '+r.a+' '+r.ctx).includes(s))});const nOff=rows.filter(r=>H.has(hideKey(src,r.q))).length;
+  $('#qbCount').textContent=(M.length===rows.length?rows.length+' Fragen':M.length+' von '+rows.length+' Fragen')+(nOff?' · '+nOff+' ausgeblendet':'');
+  L.innerHTML=M.length?M.slice(0,QBN).map(r=>{const off=H.has(hideKey(src,r.q));return`<div class="qbro${off?' off':''}" data-k="${esc(hideKey(src,r.q))}"><div class="t"><b>${esc(r.q)}</b><span>${esc(r.a)}</span>${r.ctx?`<small>${esc(r.ctx)}</small>`:''}</div><div class="b"><button class="btn sm" data-hide>${off?'Einblenden':'Ausblenden'}</button><button class="btn sm" data-rep>Melden</button></div></div>`}).join('')
+    :`<div class="empty">${rows.length?'Keine Fragen gefunden.':src==='quizraster'?'Hier erscheinen bald die Fragen, die Quizraster selbst bereitstellt.':'Keine Fragen.'}</div>`;
+  $('#qbMore').hidden=M.length<=QBN}
 async function qbFlush(){clearTimeout(qbT);const ids=[...qbDirty];qbDirty.clear();if(!ids.length)return;await saveBank();const n=await bankPropagate(ids);if(n)toast('Auch in '+n+(n===1?' Quiz':' Quizzen')+' geändert')}
+$('#qbTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;QBTAB=b.dataset.tab;QBN=100;$('#qbFilter').value='all';qbTabs();renderQB()});
 $('#qbList').addEventListener('input',e=>{const r=e.target.closest('.qbrow');const f=e.target.dataset.f;if(!r||!f||!BANK)return;const x=BANK.qs.find(y=>y.id===r.dataset.id);if(!x)return;
   if(f==='t0'||f==='t1')x.t[+f[1]]=e.target.value.slice(0,300);else x[f]=e.target.value.slice(0,f==='q'?1000:400);qbDirty.add(x.id);clearTimeout(qbT);qbT=setTimeout(qbFlush,900)});
 $('#qbList').addEventListener('change',e=>{if(e.target.dataset.f==='a'){qbFlush().then(renderQB)}});
-$('#qbList').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const r=b.closest('.qbrow');const x=BANK.qs.find(y=>y.id===r.dataset.id);if(!x)return;
-  if(!(await ask({title:'Frage löschen?',text:'Sie verschwindet aus deinen Fragen. Quizze, die sie schon enthalten, behalten ihre Kopie.',ok:'Löschen',danger:true})))return;BANK.qs=BANK.qs.filter(y=>y!==x);await saveBank();renderQB()});
+$('#qbList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!BANK)return;
+  const r=b.closest('.qbrow');if(r){const x=BANK.qs.find(y=>y.id===r.dataset.id);if(!x)return;
+    if(b.dataset.off!==undefined){x.off=!x.off;await saveBank();renderQB();return}
+    if(b.dataset.del!==undefined){if(!(await ask({title:'Frage löschen?',text:'Sie verschwindet aus deinen Fragen. Quizze, die sie schon enthalten, behalten ihre Kopie.',ok:'Löschen',danger:true})))return;BANK.qs=BANK.qs.filter(y=>y!==x);await saveBank();renderQB()}return}
+  const o=b.closest('.qbro');if(o){const k=o.dataset.k;if(b.dataset.hide!==undefined){await setHidden(k,!hiddenSet().has(k));renderQB()}
+    else if(b.dataset.rep!==undefined){const row=(QBPACK.get(QBTAB)||[]).find(x=>hideKey(QBTAB,x.q)===k);if(row)openReport({src:QBTAB,q:row.q,a:row.a,ctx:row.ctx||''})}}});
 $('#qbSearch').addEventListener('input',()=>{QBN=100;renderQB()});$('#qbFilter').addEventListener('change',()=>{QBN=100;renderQB()});
 $('#qbMore').addEventListener('click',()=>{QBN+=200;renderQB()});
-$('#qbAdd').addEventListener('click',async()=>{if(!BANK)await loadBank();BANK.qs.unshift({id:uid(10),q:'Neue Frage',a:'',h:'',u:'',t:['',''],cat:'',src:'own',at:Date.now()});await saveBank();$('#qbSearch').value='';$('#qbFilter').value='all';renderQB();const t=$('#qbList textarea');if(t){t.focus();t.select()}});
+$('#qbAdd').addEventListener('click',async()=>{if(!BANK)await loadBank();BANK.qs.unshift({id:uid(10),q:'Neue Frage',a:'',h:'',u:'',t:['',''],cat:'',src:'own',at:Date.now()});await saveBank();$('#qbSearch').value='';$('#qbFilter').value='all';QBTAB='own';qbTabs();renderQB();const t=$('#qbList textarea');if(t){t.focus();t.select()}});
+
+/* --- Fragen melden --- */
+let REP=null;
+function openReport(r){REP={src:clean(r.src,20)||'own',q:String(r.q||'').slice(0,1000),a:String(r.a||'').slice(0,400),ctx:String(r.ctx||'').slice(0,300)};
+  $('#rpQ').textContent=REP.q;$('#rpA').textContent='Antwort: '+(REP.a||'—');$('#rpWhy').value='';$('#rpFix').value='';$('#rpInfo').textContent='';
+  $('#rpForm').hidden=!Cloud.user;$('#rpLogin').hidden=!!Cloud.user;openModal('mRep');if(Cloud.user)setTimeout(()=>$('#rpWhy').focus(),40)}
+$('#rpSignIn').addEventListener('click',async()=>{await signIn();if(Cloud.user){$('#rpForm').hidden=false;$('#rpLogin').hidden=true}});
+$('#rpForm').addEventListener('submit',async e=>{e.preventDefault();if(!REP||!Cloud.user)return;const why=$('#rpWhy').value.trim().slice(0,1000);if(!why)return;
+  $('#rpInfo').textContent='Wird gesendet …';
+  try{await FSAPI.report({uid:Cloud.user.uid,name:String(Cloud.user.displayName||'').slice(0,60),src:REP.src,q:REP.q,a:REP.a,why,fix:$('#rpFix').value.trim().slice(0,400),ctx:REP.ctx,at:Date.now()});closeModal('mRep');toast('Danke! Die Frage wurde gemeldet.')}
+  catch(err){console.warn(err);$('#rpInfo').textContent='Melden hat nicht geklappt.'}});
+async function renderReports(){const L=$('#qbList');$('#qbMore').hidden=true;L.innerHTML='<div class="empty">Lade Meldungen …</div>';
+  try{QBREP=await FSAPI.reports()}catch(err){console.warn(err);L.innerHTML='<div class="empty">Meldungen konnten nicht geladen werden.</div>';return}
+  $('#qbRepTab').textContent='Meldungen ('+QBREP.length+')';
+  const SRC={pietsmiet:'PietSmiet',schmobin:'Schmobin',quizraster:'Quizraster',own:'Eigenes Quiz'};
+  L.innerHTML=QBREP.length?QBREP.map(r=>`<div class="rprow" data-id="${esc(r.id)}"><div class="m">${esc(SRC[r.src]||r.src||'')} · ${esc(r.name||'Unbekannt')} · ${esc(ago(r.at||0))}${r.ctx?' · '+esc(r.ctx):''}</div><b>${esc(r.q)}</b><div>Antwort: <b>${esc(r.a||'—')}</b>${r.fix?` · Vorschlag: <b>${esc(r.fix)}</b>`:''}</div><div class="w">${esc(r.why)}</div>
+    <div class="b">${['pietsmiet','schmobin','quizraster'].includes(r.src)?'<button class="btn sm" data-rhide>Für mich ausblenden</button>':''}<button class="btn sm pri" data-rdone>Erledigt</button></div></div>`).join(''):'<div class="empty">Keine offenen Meldungen.</div>'}
+$('#qbList').addEventListener('click',async e=>{const b=e.target.closest('[data-rdone],[data-rhide]');if(!b)return;const row=b.closest('.rprow'),r=(QBREP||[]).find(x=>x.id===row.dataset.id);if(!r)return;
+  if(b.dataset.rhide!==undefined){await setHidden(hideKey(r.src,r.q),true);toast('Ausgeblendet');return}
+  try{await FSAPI.delReport(r.id);QBREP=QBREP.filter(x=>x!==r);row.remove();$('#qbRepTab').textContent='Meldungen ('+QBREP.length+')'}catch(err){console.warn(err);toast('Löschen hat nicht geklappt.')}});
+// im Spiel melden
+$('#pRep').addEventListener('click',()=>{const C=PS&&PS.cur;if(!C)return;openReport({src:PS.src||'own',q:C.txt,a:C.ans,ctx:C.hint||''})});
+$('#hlRep').addEventListener('click',()=>{if(!S||!B||!isList())return;const q=B.qs[S.li|0];if(q)openReport({src:S.src||'own',q:q.q,a:q.a,ctx:q.h||''})});
+
+/* --- Spielen: Modus wählen --- */
+let PLQ=null;
+function openPlay(b){const k=kindOf(b);PLQ=b;$('#plHead').textContent='„'+b.title+'“ spielen';let c=LS.get('qr.ctl','auto');if(k==='poker'&&c==='alone')c='auto';
+  $('#plCtl [data-ctl=alone]').hidden=k==='poker';$$('#plCtl .mode').forEach(x=>x.classList.toggle('on',x.dataset.ctl===c));plSync();openModal('mPlay')}
+function plCtl(){return($('#plCtl .mode.on')||{}).dataset?.ctl||'auto'}
+function plSync(){const k=kindOf(PLQ),c=plCtl();$('#plModeW').hidden=c==='alone'||k==='poker';$('#plRuleW').hidden=c==='alone'||k!=='board';$('#plOpts').hidden=$('#plModeW').hidden&&$('#plRuleW').hidden}
+$('#plCtl').addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(!b)return;$$('#plCtl .mode').forEach(x=>x.classList.toggle('on',x===b));plSync()});
+$('#plGo').addEventListener('click',()=>{if(!PLQ)return;const b=PLQ,k=kindOf(b),ctl=plCtl();LS.set('qr.ctl',ctl);CTL=ctl;closeModal('mPlay');ac();
+  const mode=($('input[name=plMode]:checked')||{}).value||'solo';
+  if(k==='board')createRoom({name:b.title,boardId:b.id,ctl,mode,rule:$('#plRule').checked});else createRoom({name:b.title,game:k,listRef:'own:'+b.id,ctl,mode})});
 
 /* --- Auswahl „Aus deinen Fragen“ --- */
 let QPICK=null;
@@ -1593,6 +1660,6 @@ $('#nStep2').addEventListener('submit',async e=>{e.preventDefault();if(!NQ)retur
 /* ================= boot ================= */
 {const q=new URLSearchParams(location.search).get('join');if(q&&/^[A-Za-z0-9]{4}$/.test(q)&&!location.hash)location.hash='join-'+q.toUpperCase()}
 if(!window.indexedDB)toast('Dieser Browser kann nichts speichern (privater Modus?).',6000);
-if(new URLSearchParams(location.search).has('qrtest'))window.__qr={IDB,Cloud,cloudSync,cloudPush,onUser,chunkStr,normBoard,listBoards,createRoom,setCtl:v=>{CTL=v},setBoards:v=>{BOARDS=v},get SINK(){return SINK},get INK(){return INK},get PINK(){return PINK},get SAUD(){return SAUD}};
+if(new URLSearchParams(location.search).has('qrtest'))window.__qr={IDB,Cloud,FSAPI,cloudSync,cloudPush,onUser,chunkStr,normBoard,listBoards,createRoom,setCtl:v=>{CTL=v},setBoards:v=>{BOARDS=v},get SINK(){return SINK},get INK(){return INK},get PINK(){return PINK},get SAUD(){return SAUD}};
 route();
 }
