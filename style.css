@@ -508,3 +508,10 @@ body.freemode #hBoardWrap{display:none}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 @media (max-width:640px){.acct .btn span,.acct #acctIn{font-size:0}.acct #acctIn svg{margin:0}}
 @media (max-width:520px){.top{gap:8px}.logo [data-appname]{display:none}.nav a{padding:8px 7px;font-size:14px;white-space:nowrap}.acct{margin-left:2px}}
+
+/* v8: Quiz-Regeln */
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rgrid label{font-size:14px}
+.rgrid .prow{display:flex;gap:8px}.rgrid .prow select{flex:1;min-width:0}.rgrid .prow input{width:96px;flex:none}
+#sRules .rgrid{grid-template-columns:1fr}
+@media (max-width:760px){.rgrid{grid-template-columns:1fr}}

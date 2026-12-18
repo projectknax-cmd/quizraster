@@ -9,12 +9,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 23'%3E%3Crect width='23' height='23' rx='5' fill='%23001316'/%3E%3Cg fill='%23004f59'%3E%3Crect x='3' y='3' width='5' height='5'/%3E%3Crect x='9' y='3' width='5' height='5'/%3E%3Crect x='15' y='3' width='5' height='5'/%3E%3Crect x='3' y='9' width='5' height='5'/%3E%3Crect x='15' y='9' width='5' height='5'/%3E%3Crect x='3' y='15' width='5' height='5'/%3E%3Crect x='9' y='15' width='5' height='5'/%3E%3Crect x='15' y='15' width='5' height='5'/%3E%3C/g%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f97770'/%3E%3C/svg%3E">
 <link rel="preload" href="inter-tight-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-tight-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1797602345">
+<link rel="stylesheet" href="style.css?v=1797604511">
 </head>
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-appname>Quizraster</span></a>
-  <nav class="nav"><a href="#" data-nav="home">Spielen</a><a href="#boards" data-nav="boards">Decks</a><a href="#kamera" data-nav="kamera">Kamera einrichten</a></nav>
+  <nav class="nav"><a href="#" data-nav="home">Spielen</a><a href="#boards" data-nav="boards">Quizze</a><a href="#kamera" data-nav="kamera">Kamera einrichten</a></nav>
   <div class="acct" id="acct" hidden>
     <button class="btn sm" id="acctIn" type="button"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Anmelden</button>
     <button class="acct-me" id="acctMe" type="button" hidden aria-haspopup="true" aria-expanded="false"><span class="acct-av" id="acctAv"></span><span class="acct-dot" id="acctDot"></span></button>
@@ -58,7 +58,7 @@
           <div id="crBoardWrap"><label for="crBoard" id="crBoardL">Board</label><select id="crBoard"></select></div>
         </div>
         <p class="mut small note" id="crNote" hidden></p>
-        <p class="mut small" style="margin:0">Eigene Fragen? <a href="#boards">Deck anlegen</a> oder <a href="#ki">mit KI erstellen</a>.</p>
+        <p class="mut small" style="margin:0">Eigene Fragen? <a href="#boards">Quiz anlegen</a> oder <a href="#ki">mit KI erstellen</a>.</p>
         <div class="row">
           <div style="flex:0 1 auto" id="crModeWrap"><label>Spielen als</label><div class="seg"><label><input type="radio" name="crMode" value="solo" checked>Jeder für sich</label><label><input type="radio" name="crMode" value="team">Teams</label></div></div>
           <div style="flex:1 1 220px" id="crRuleWrap"><label class="chk" style="margin-top:22px"><input type="checkbox" id="crRule" checked> Wer am Zug ist, antwortet zuerst</label></div>
@@ -80,10 +80,10 @@
 <!-- BOARDS -->
 <section id="v-boards" class="view" hidden>
   <div class="wrap">
-    <div class="sec" style="margin-top:40px"><div><h2>Meine Decks</h2><p class="mut" id="deckNote" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
-      <div class="btnrow"><button class="btn pri" id="bNewDeck">Neues Deck</button><a class="btn" href="#ki">Mit KI erstellen</a><label class="btn" style="margin:0">Datei hochladen<input type="file" id="bImport" accept=".json,.txt,.csv,.tsv,application/json,text/plain,text/csv" hidden></label></div></div>
+    <div class="sec" style="margin-top:40px"><div><h2>Meine Quizze</h2><p class="mut" id="deckNote" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
+      <div class="btnrow"><button class="btn pri" id="bNewDeck">Neues Quiz</button><a class="btn" href="#ki">Mit KI erstellen</a><label class="btn" style="margin:0">Datei hochladen<input type="file" id="bImport" accept=".json,.txt,.csv,.tsv,application/json,text/plain,text/csv" hidden></label></div></div>
     <div class="list" id="boardList"></div>
-    <div class="sec"><div><h2>Fertige Decks</h2><p class="mut" style="margin:6px 0 0">Zum direkt Spielen. Mit „Kopie bearbeiten“ machst du daraus deine eigene Version.</p></div></div>
+    <div class="sec"><div><h2>Fragen von Quizraster</h2><p class="mut" style="margin:6px 0 0">Direkt spielen oder beim Anlegen eines Quiz zufällig Fragen daraus ziehen lassen.</p></div></div>
     <div class="list" id="packList"></div>
   </div>
 </section>
@@ -92,7 +92,7 @@
 <section id="v-edit" class="view" hidden>
   <div class="wrap">
     <div class="etool">
-      <a class="btn sm" href="#boards">← Decks</a>
+      <a class="btn sm" href="#boards">← Quizze</a>
       <input class="ttl" id="eTitle" maxlength="100" aria-label="Titel des Boards">
       <span class="save" id="eSave"></span>
       <button class="btn sm" id="eExport">Exportieren</button>
@@ -102,12 +102,13 @@
       <div><label for="eRounds">Runden</label><select id="eRounds"><option value="1">1 Board</option><option value="2">2 Boards – Board 2 mit doppelten Punkten</option></select></div>
       <div><label for="eDDr">Zufällige Daily Doubles auf diesem Board</label><select id="eDDr"><option value="0">aus (selbst setzen)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
     </div>
+    <div class="panel" style="margin:0 0 16px"><h3>Punkte</h3><div id="eRules"></div></div>
     <div class="etabs" id="eTabs" hidden><button class="on" data-tab="1">Board 1</button><button data-tab="2">Board 2</button></div>
     <div class="ebar">
       <button class="btn sm" id="eAddCat">+ Kategorie</button><button class="btn sm" id="eAddRow">+ Reihe</button><button class="btn sm" id="eDelRow">− Reihe</button>
       <span class="mut small" style="margin-left:8px">Werte</span>
       <select id="eStep" aria-label="Punktestufen"><option value="100">100 – 500</option><option value="200">200 – 1000</option><option value="10">10 – 50</option><option value="1">1 – 5</option></select>
-      <button class="btn sm" id="eVals">Neu verteilen</button>
+      <button class="btn sm" id="eVals">Neu verteilen</button><button class="btn sm" id="eFill">Leere Felder mit Quizraster-Fragen füllen</button>
       <span class="mut small" style="margin-left:auto">Typ pro Kategorie wählbar · Feld anklicken zum Bearbeiten</span>
     </div>
     <div class="egrid" id="eGrid"></div>
@@ -128,20 +129,24 @@
   <div class="wrap">
     <div class="etool">
       <a class="btn sm" href="#boards">← Zurück</a>
-      <input class="ttl" id="lTitle" maxlength="100" aria-label="Titel der Fragenliste">
+      <input class="ttl" id="lTitle" maxlength="100" aria-label="Titel des Quiz">
       <span class="save" id="lSave"></span>
       <button class="btn sm" id="lExport">Exportieren</button>
       <button class="btn sm pri" id="lPlay">Damit spielen</button>
     </div>
     <div class="panel lhead">
       <div class="g2">
-        <div><label for="lNote">Hinweis zur Liste (optional, z. B. Quelle)</label><textarea id="lNote" maxlength="600" placeholder="Wird beim Auswählen der Liste angezeigt."></textarea></div>
-        <div><label for="lPts">Punkte pro richtiger Antwort</label><input id="lPts" type="number" min="1" max="1000" value="1" style="max-width:140px">
+        <div><label for="lNote">Hinweis zum Quiz (optional, z. B. Quelle)</label><textarea id="lNote" maxlength="600" placeholder="Wird beim Auswählen des Quiz angezeigt."></textarea></div>
+        <div><label for="lGoal">Umfang</label><select id="lGoal"><option value="20">20 Fragen</option><option value="50">50 Fragen</option><option value="100">100 Fragen</option></select>
           <p class="mut small" id="lCount" style="margin:10px 0 0"></p></div>
+      </div>
+      <div style="margin-top:16px"><h3 style="margin:0 0 10px">Punkte</h3>
+        <div class="prow" style="max-width:320px;margin-bottom:12px"><label for="lPts" style="margin:0;white-space:nowrap">Punkte der Frage</label><input id="lPts" type="number" min="1" max="1000" value="1" style="max-width:110px"></div>
+        <div id="lRules"></div>
       </div>
     </div>
     <div class="lrows" id="lRows"></div>
-    <div class="btnrow" style="margin-top:12px"><button class="btn" id="lAdd">+ Frage</button><button class="btn" id="lBulkBtn">Mehrere Fragen einfügen</button></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" id="lAdd">+ Frage</button><button class="btn" id="lFill">Mit Quizraster-Fragen auffüllen</button><button class="btn" id="lBulkBtn">Mehrere Fragen einfügen</button></div>
     <div class="panel" id="lBulk" hidden style="margin-top:12px">
       <h3>Mehrere Fragen einfügen</h3>
       <p class="mut small" style="margin:0">Eine Frage pro Zeile, Frage und Antwort getrennt durch Tab, Semikolon oder einen senkrechten Strich. Geht auch als Blöcke mit „Frage:“ und „Antwort:“.</p>
@@ -272,8 +277,8 @@
 
 <!-- KI -->
 <section id="v-ki" class="view" hidden><div class="wrap page kipage">
-  <h1>Deck mit KI erstellen</h1>
-  <p class="mut lead">Prompt kopieren, in ChatGPT, Claude, Gemini oder eine andere KI einfügen und die Antwort hier wieder einfügen. Fertig ist dein Deck.</p>
+  <h1>Quiz mit KI erstellen</h1>
+  <p class="mut lead">Prompt kopieren, in ChatGPT, Claude, Gemini oder eine andere KI einfügen und die Antwort hier wieder einfügen. Fertig ist dein Quiz.</p>
   <div class="step"><span>1</span>Was willst du erstellen?</div>
   <div class="panel kiform">
     <div class="row">
@@ -291,7 +296,7 @@
   <div class="step"><span>3</span>Antwort der KI hier einfügen</div>
   <div class="panel">
     <textarea id="kiIn" rows="10" placeholder="Einfach die komplette Antwort der KI hier einfügen. Text um die Tabelle herum ist kein Problem."></textarea>
-    <div class="btnrow"><button class="btn pri" id="kiGo">Deck erstellen</button><label class="btn" style="margin:0">oder CSV-Datei hochladen<input type="file" id="kiFile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></label></div>
+    <div class="btnrow"><button class="btn pri" id="kiGo">Quiz erstellen</button><label class="btn" style="margin:0">oder CSV-Datei hochladen<input type="file" id="kiFile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></label></div>
     <p class="mut small" id="kiMsg" style="margin:0"></p>
   </div>
   <details class="kifmt"><summary>Ohne KI: Format und Vorlagen</summary>
@@ -423,7 +428,7 @@
     <div><label for="sTimer" id="sTimerL">Antwortzeit</label><select id="sTimer"><option value="0">Kein Timer</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option></select></div>
     <label class="chk"><input type="checkbox" id="sRule"> Wer am Zug ist, antwortet zuerst</label>
         <label class="chk" id="wAuto"><input type="checkbox" id="sAuto"> Buzzer sofort freigeben, wenn ein Feld aufgeht</label>
-    <label class="chk"><input type="checkbox" id="sNeg"> Punktabzug bei falscher Antwort</label>
+    <div id="wRules"><label style="margin-bottom:6px">Punkte</label><div id="sRules"></div></div>
     <label class="chk" id="wPhone"><input type="checkbox" id="sPhone"> Fragen auch auf den Geräten der Spieler zeigen</label>
     <label class="chk"><input type="checkbox" id="sSound"> Sounds in der Stream-Ausgabe</label>
     <div id="wHostName"><label for="sHostName">Dein Name im Stream</label><input id="sHostName" maxlength="24"></div>
@@ -433,10 +438,12 @@
 </div>
 <div class="modal" id="mNew" hidden>
   <div class="sheet sm">
-    <div class="shd"><h3>Neues Deck</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div class="shd"><h3>Neues Quiz</h3><button class="x" data-close aria-label="Schließen">×</button></div>
     <p class="mut" style="margin:0">Für welches Spiel?</p>
     <div class="nchoice" id="nGame"><button class="mode on" data-g="list"><b>50 Fragen</b><span>Liste mit Fragen und Antworten</span></button><button class="mode" data-g="board"><b>Quiz-Board</b><span>Kategorien mit Punktwerten</span></button></div>
-    <div class="sft" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" id="nEmpty">Leer anfangen</button><button class="btn" id="nKi">Mit KI erstellen</button><button class="btn" id="nSample">Beispiel laden</button></div>
+    <div><label for="nTpl">Vorlage</label><select id="nTpl"></select><p class="mut small" id="nRules" style="margin:8px 0 0"></p></div>
+    <p class="mut" style="margin:0">Fragen</p>
+    <div class="sft" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" id="nFill">Mit Quizraster-Fragen füllen</button><button class="btn" id="nKi">Eigene Fragen hochladen</button><button class="btn" id="nEmpty">Leer anlegen</button></div>
   </div>
 </div>
 <div class="modal" id="mBuzz" hidden>
@@ -467,10 +474,10 @@
 <input type="file" id="fileIn" accept="image/*" hidden>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js?v=1797602345"></script>
+<script src="config.js?v=1797604511"></script>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="packs.js?v=1797602345"></script>
-<script src="app.js?v=1797602345"></script>
+<script src="packs.js?v=1797604511"></script>
+<script src="app.js?v=1797604511"></script>
 </body>
 </html>
