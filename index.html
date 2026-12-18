@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 23'%3E%3Crect width='23' height='23' rx='5' fill='%23001316'/%3E%3Cg fill='%23004f59'%3E%3Crect x='3' y='3' width='5' height='5'/%3E%3Crect x='9' y='3' width='5' height='5'/%3E%3Crect x='15' y='3' width='5' height='5'/%3E%3Crect x='3' y='9' width='5' height='5'/%3E%3Crect x='15' y='9' width='5' height='5'/%3E%3Crect x='3' y='15' width='5' height='5'/%3E%3Crect x='9' y='15' width='5' height='5'/%3E%3Crect x='15' y='15' width='5' height='5'/%3E%3C/g%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f97770'/%3E%3C/svg%3E">
 <link rel="preload" href="inter-tight-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-tight-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1797601623">
 </head>
 <body>
 <header class="top">
@@ -83,18 +83,23 @@
 <section id="v-edit" class="view" hidden>
   <div class="wrap">
     <div class="etool">
-      <a class="btn sm" href="#boards">← Boards</a>
+      <a class="btn sm" href="#boards">← Decks</a>
       <input class="ttl" id="eTitle" maxlength="100" aria-label="Titel des Boards">
       <span class="save" id="eSave"></span>
       <button class="btn sm" id="eExport">Exportieren</button>
       <button class="btn sm pri" id="ePlay">Damit spielen</button>
     </div>
+    <div class="eset">
+      <div><label for="eRounds">Runden</label><select id="eRounds"><option value="1">1 Board</option><option value="2">2 Boards – Board 2 mit doppelten Punkten</option></select></div>
+      <div><label for="eDDr">Zufällige Daily Doubles auf diesem Board</label><select id="eDDr"><option value="0">aus (selbst setzen)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+    </div>
+    <div class="etabs" id="eTabs" hidden><button class="on" data-tab="1">Board 1</button><button data-tab="2">Board 2</button></div>
     <div class="ebar">
       <button class="btn sm" id="eAddCat">+ Kategorie</button><button class="btn sm" id="eAddRow">+ Reihe</button><button class="btn sm" id="eDelRow">− Reihe</button>
       <span class="mut small" style="margin-left:8px">Werte</span>
       <select id="eStep" aria-label="Punktestufen"><option value="100">100 – 500</option><option value="200">200 – 1000</option><option value="10">10 – 50</option><option value="1">1 – 5</option></select>
       <button class="btn sm" id="eVals">Neu verteilen</button>
-      <span class="mut small" style="margin-left:auto">Feld anklicken zum Bearbeiten · Strg+V fügt Bilder ein</span>
+      <span class="mut small" style="margin-left:auto">Typ pro Kategorie wählbar · Feld anklicken zum Bearbeiten</span>
     </div>
     <div class="egrid" id="eGrid"></div>
     <div class="panel" style="margin-top:24px">
@@ -166,7 +171,7 @@
         <p class="mut small note" id="hlNote" hidden></p>
         <div class="fp-row"><label for="hlPts" style="margin:0">Punkte</label><input id="hlPts" type="number" min="1" step="1" style="width:110px"><span class="sp"></span><button class="btn pri" id="hlGo">Frage stellen</button></div>
       </div>
-      <div class="cfoot"><button class="btn sm" id="hUndo">Rückgängig</button><button class="btn sm" id="hFinal">Finale</button><button class="btn sm" id="hEndBtn">Endstand</button><span class="sp"></span><span class="mut small" id="hHint"></span></div>
+      <div class="cfoot"><button class="btn sm" id="hUndo">Rückgängig</button><button class="btn sm pri" id="hRound2" hidden>Board 2 starten</button><button class="btn sm" id="hFinal">Finale</button><button class="btn sm" id="hEndBtn">Endstand</button><span class="sp"></span><span class="mut small" id="hHint"></span></div>
     </div>
     <aside class="cside">
       <div class="lbl" style="margin-bottom:8px">Teilnehmer</div>
@@ -224,6 +229,11 @@
         <div class="pclue" id="pClue" hidden>
           <div class="ptm"><i id="pTm"></i></div>
           <small id="pCat"></small><p id="pTxt"></p><p class="phid" id="pHid" hidden>Frage ausgeblendet</p><img id="pImg" alt="Bild zur Frage" hidden>
+          <canvas id="pSwC" class="pswc" hidden></canvas>
+          <div id="pDrawW" class="pdraw" hidden><div class="pdterm" id="pDrawTerm"></div><canvas id="pInk" width="1280" height="720"></canvas>
+            <div class="pdtools" id="pDrawTools"><span class="pcols" id="pCols"></span><span class="pws"><button type="button" data-w="5" class="on">fein</button><button type="button" data-w="12">mittel</button><button type="button" data-w="28">dick</button></span><button type="button" class="btn sm" id="pErase">Radierer</button><button type="button" class="btn sm danger" id="pInkClr">Alles löschen</button></div></div>
+          <div id="pVid" class="pvid" hidden></div>
+          <p class="mut pmnote" id="pMediaNote" hidden></p>
           <form class="pform" id="pDDF" hidden><label for="pDDIn">Einsatz: <span id="pDDMax"></span></label><div class="prow"><input id="pDDIn" type="number" inputmode="numeric" min="5"><button class="btn pri" type="submit">Setzen</button></div></form>
           <form class="pform" id="pAnsF" hidden><label for="pAnsIn">Deine Antwort</label><div class="prow"><input id="pAnsIn" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri" type="submit">Antworten</button></div><button type="button" class="btn sm" id="pPass">Passen</button></form>
           <div class="pa" id="pAns" hidden></div>
@@ -336,6 +346,15 @@
       <div id="cDD" class="ddbox" hidden></div>
       <p id="cTxt" class="ctxt"></p>
       <img id="cImg" class="cimg" alt="Bild zur Frage" hidden>
+      <canvas id="cSwC" class="cimg swc" hidden></canvas>
+      <div id="cPick" class="pickbox" hidden>
+        <div class="lbl">Wer malt?</div><div class="chips" id="cPickD"></div>
+        <div class="lbl">Wer darf raten?</div><div class="chips" id="cPickG"></div>
+        <div class="btnrow"><button class="btn pri" id="cPickGo" disabled>Los – Malfeld öffnen</button><span class="mut small" id="cPickInfo"></span></div>
+      </div>
+      <div id="cInkW" class="inkw" hidden><canvas id="cInk" width="1280" height="720"></canvas></div>
+      <div id="cMedia" class="mediabox" hidden><button class="btn pri" id="cPlay">▶ Abspielen</button><button class="btn" id="cStop">■ Stopp</button><span class="mut small" id="cMediaInfo"></span></div>
+      <div id="cSwW" class="swbox" hidden><label for="cSw">Entzerren</label><input type="range" id="cSw" min="0" max="100" step="1"><span class="mut small" id="cSwV"></span></div>
       <div class="secret" id="cSecret"><span class="mut small">Lösung (nur du siehst das)</span><b id="cSecretTxt"></b></div>
       <div id="cAns" class="ansline" hidden><span class="lbl">Im Stream aufgedeckt</span></div>
     </div>
@@ -365,9 +384,13 @@
   <div class="sheet" role="dialog" aria-labelledby="mcT">
     <div class="shd"><h3 id="mcT"></h3><button class="x" data-close aria-label="Schließen">×</button></div>
     <div class="vrow"><div><label for="mcV">Punktwert</label><input id="mcV" type="number" step="1" inputmode="numeric"></div><div><label class="chk"><input type="checkbox" id="mcDD"> Daily Double (Einsatzfrage)</label></div></div>
+    <p class="mut small tnote" id="mcNote" hidden></p>
     <div class="g2" style="margin:0">
-      <div><label for="mcQ">Frage</label><textarea id="mcQ" rows="4"></textarea><div class="slot" data-slot="qi"></div></div>
-      <div><label for="mcA">Antwort</label><textarea id="mcA" rows="4"></textarea><div class="slot" data-slot="ai"></div></div>
+      <div><label for="mcQ" id="mcQL">Frage</label><textarea id="mcQ" rows="4"></textarea><div id="mcQiW"><label id="mcQiL" hidden>Bild</label><div class="slot" data-slot="qi"></div></div>
+        <div id="mcAudW" hidden><label>Audio (mp3, wav, ogg, m4a · bis 3 MB)</label><audio id="mcAudP" controls hidden></audio><div class="btnrow"><label class="btn sm" style="margin:0">Audio hochladen<input type="file" id="mcAudF" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="mcAudX" hidden>Entfernen</button></div></div>
+        <div id="mcVidW" hidden><label for="mcVU">Video-Link</label><input id="mcVU" placeholder="YouTube, Twitch-Clip, Streamable, Vimeo oder .mp4" maxlength="500"><div class="vrow"><div><label for="mcVS">Start</label><input id="mcVS" placeholder="0:00"></div><div><label for="mcVE">Ende (optional)</label><input id="mcVE" placeholder="0:30"></div></div><p class="mut small" id="mcVInfo" style="margin:0"></p></div>
+      </div>
+      <div><label for="mcA" id="mcAL">Antwort</label><textarea id="mcA" rows="4"></textarea><div id="mcAiW"><div class="slot" data-slot="ai"></div></div></div>
     </div>
     <div class="sft"><button class="btn sm" id="mcPrev">← Vorheriges</button><button class="btn sm" id="mcNext">Nächstes →</button><span style="flex:1"></span><button class="btn sm danger" id="mcClear">Feld leeren</button><button class="btn pri" data-close>Fertig</button></div>
   </div>
@@ -435,10 +458,10 @@
 <input type="file" id="fileIn" accept="image/*" hidden>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=1797601623"></script>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="packs.js"></script>
-<script src="app.js"></script>
+<script src="packs.js?v=1797601623"></script>
+<script src="app.js?v=1797601623"></script>
 </body>
 </html>
