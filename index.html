@@ -14,7 +14,7 @@
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-appname>Quizraster</span></a>
-  <nav class="nav"><a href="#" data-nav="home">Spielen</a><a href="#boards" data-nav="boards">Boards</a><a href="#kamera" data-nav="kamera">Kamera einrichten</a></nav>
+  <nav class="nav"><a href="#" data-nav="home">Spielen</a><a href="#boards" data-nav="boards">Decks</a><a href="#kamera" data-nav="kamera">Kamera einrichten</a></nav>
 </header>
 
 <main>
@@ -49,6 +49,7 @@
           <div id="crBoardWrap"><label for="crBoard" id="crBoardL">Board</label><select id="crBoard"></select></div>
         </div>
         <p class="mut small note" id="crNote" hidden></p>
+        <p class="mut small" style="margin:0">Eigene Fragen? <a href="#boards">Deck anlegen</a> oder <a href="#ki">mit KI erstellen</a>.</p>
         <div class="row">
           <div style="flex:0 1 auto" id="crModeWrap"><label>Spielen als</label><div class="seg"><label><input type="radio" name="crMode" value="solo" checked>Jeder für sich</label><label><input type="radio" name="crMode" value="team">Teams</label></div></div>
           <div style="flex:1 1 220px" id="crRuleWrap"><label class="chk" style="margin-top:22px"><input type="checkbox" id="crRule" checked> Wer am Zug ist, antwortet zuerst</label></div>
@@ -70,10 +71,10 @@
 <!-- BOARDS -->
 <section id="v-boards" class="view" hidden>
   <div class="wrap">
-    <div class="sec" style="margin-top:40px"><div><h2>Deine Boards und Fragenlisten</h2><p class="mut" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
-      <div class="btnrow"><button class="btn pri" id="bNew">Neues Board</button><button class="btn pri" id="bNewList">Neue Fragenliste</button><button class="btn" id="bSample">Beispiel-Board</button><label class="btn" style="margin:0">Datei importieren<input type="file" id="bImport" accept=".json,.txt,.csv,.tsv,application/json,text/plain,text/csv" hidden></label></div></div>
+    <div class="sec" style="margin-top:40px"><div><h2>Meine Decks</h2><p class="mut" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
+      <div class="btnrow"><button class="btn pri" id="bNewDeck">Neues Deck</button><a class="btn" href="#ki">Mit KI erstellen</a><label class="btn" style="margin:0">Datei hochladen<input type="file" id="bImport" accept=".json,.txt,.csv,.tsv,application/json,text/plain,text/csv" hidden></label></div></div>
     <div class="list" id="boardList"></div>
-    <div class="sec"><div><h2>Fertige Pakete</h2><p class="mut" style="margin:6px 0 0">Zum direkt Spielen. Mit „Kopie bearbeiten“ machst du daraus deine eigene Version.</p></div></div>
+    <div class="sec"><div><h2>Fertige Decks</h2><p class="mut" style="margin:6px 0 0">Zum direkt Spielen. Mit „Kopie bearbeiten“ machst du daraus deine eigene Version.</p></div></div>
     <div class="list" id="packList"></div>
   </div>
 </section>
@@ -250,6 +251,38 @@
   </div>
 </section>
 
+<!-- KI -->
+<section id="v-ki" class="view" hidden><div class="wrap page kipage">
+  <h1>Deck mit KI erstellen</h1>
+  <p class="mut lead">Prompt kopieren, in ChatGPT, Claude, Gemini oder eine andere KI einfügen und die Antwort hier wieder einfügen. Fertig ist dein Deck.</p>
+  <div class="step"><span>1</span>Was willst du erstellen?</div>
+  <div class="panel kiform">
+    <div class="row">
+      <div style="flex:0 1 auto"><label>Spiel</label><div class="seg"><label><input type="radio" name="kiGame" value="list" checked>50 Fragen</label><label><input type="radio" name="kiGame" value="board">Quiz-Board</label></div></div>
+      <div style="flex:2 1 260px"><label for="kiTopic">Thema</label><input id="kiTopic" maxlength="120" placeholder="z. B. Dark Souls, 90er-Musik, Allgemeinwissen"></div>
+    </div>
+    <div class="row">
+      <div id="kiNWrap"><label for="kiN">Anzahl Fragen</label><select id="kiN"><option>10</option><option>20</option><option>30</option><option selected>50</option></select></div>
+      <div id="kiCWrap" hidden><label for="kiC">Kategorien</label><select id="kiC"><option>4</option><option selected>5</option><option>6</option></select></div>
+      <div><label for="kiD">Schwierigkeit</label><select id="kiD"><option value="leicht">leicht</option><option value="mittel" selected>mittel</option><option value="schwer">schwer</option><option value="gemischt">gemischt</option></select></div>
+    </div>
+  </div>
+  <div class="step"><span>2</span>Prompt kopieren und in die KI einfügen</div>
+  <div class="panel"><pre class="prompt" id="kiPrompt"></pre><div class="btnrow"><button class="btn pri" id="kiCopy">Prompt kopieren</button><span class="mut small">Tipp: Lass dir von der KI am Ende sagen, welche Antworten sie unsicher findet, und prüf die kurz.</span></div></div>
+  <div class="step"><span>3</span>Antwort der KI hier einfügen</div>
+  <div class="panel">
+    <textarea id="kiIn" rows="10" placeholder="Einfach die komplette Antwort der KI hier einfügen. Text um die Tabelle herum ist kein Problem."></textarea>
+    <div class="btnrow"><button class="btn pri" id="kiGo">Deck erstellen</button><label class="btn" style="margin:0">oder CSV-Datei hochladen<input type="file" id="kiFile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></label></div>
+    <p class="mut small" id="kiMsg" style="margin:0"></p>
+  </div>
+  <details class="kifmt"><summary>Ohne KI: Format und Vorlagen</summary>
+    <p>Eine CSV-Datei, also eine Tabelle, die man in Excel, Numbers oder Google Tabellen als CSV speichern kann. Trennzeichen Semikolon, Komma oder Tab.</p>
+    <p><b>50 Fragen:</b> Spalten <code>Frage;Antwort;Hinweis</code>. Der Hinweis ist optional und nur für den Moderator sichtbar.</p>
+    <p><b>Quiz-Board:</b> Spalten <code>Kategorie;Punkte;Frage;Antwort</code>. Eine Finalfrage bekommt als Kategorie <code>FINALE: Name</code> und als Punkte 0.</p>
+    <div class="btnrow"><button class="btn sm" id="kiTplL">Vorlage 50 Fragen</button><button class="btn sm" id="kiTplB">Vorlage Quiz-Board</button></div>
+  </details>
+</div></section>
+
 <!-- TUTORIAL -->
 <section id="v-kamera" class="view" hidden><div class="wrap page">
   <h1>Kamera einrichten</h1>
@@ -366,6 +399,14 @@
     <div class="sft" style="justify-content:flex-start"><button class="btn sm" id="sReload">Board neu laden</button><button class="btn sm" id="sResetUsed">Felder zurücksetzen</button><button class="btn sm danger" id="sReset">Neues Spiel</button></div>
   </div>
 </div>
+<div class="modal" id="mNew" hidden>
+  <div class="sheet sm">
+    <div class="shd"><h3>Neues Deck</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <p class="mut" style="margin:0">Für welches Spiel?</p>
+    <div class="nchoice" id="nGame"><button class="mode on" data-g="list"><b>50 Fragen</b><span>Liste mit Fragen und Antworten</span></button><button class="mode" data-g="board"><b>Quiz-Board</b><span>Kategorien mit Punktwerten</span></button></div>
+    <div class="sft" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" id="nEmpty">Leer anfangen</button><button class="btn" id="nKi">Mit KI erstellen</button><button class="btn" id="nSample">Beispiel laden</button></div>
+  </div>
+</div>
 <div class="modal" id="mBuzz" hidden>
   <div class="sheet sm">
     <div class="shd"><h3>Buzzer</h3><button class="x" data-close aria-label="Schließen">×</button></div>
@@ -374,6 +415,7 @@
       <div class="btnrow" style="margin-top:8px"><label class="btn sm" style="margin:0">Eigenen Sound hochladen<input type="file" id="bzFile" accept="audio/*" hidden></label><span class="mut small" id="bzFileInfo"></span></div>
     </div>
     <div><label for="bzTime">Zeit zum Antworten nach dem Buzzern: <b id="bzTimeL"></b></label><input type="range" id="bzTime" min="0" max="60" step="1"></div>
+    <label class="chk"><input type="checkbox" id="bzHideAll"> Fragen nie auf den Geräten der Teilnehmer zeigen (nur im Stream)</label>
     <label class="chk"><input type="checkbox" id="bzHideB"> Frage für den ausblenden, der gebuzzert hat</label>
     <label class="chk"><input type="checkbox" id="bzHideA"> Frage nach dem Buzzern für alle Teilnehmer ausblenden</label>
     <p class="mut small" style="margin:0">Ausblenden betrifft die Geräte der Teilnehmer. In der Stream-Ausgabe bleibt die Frage für die Zuschauer stehen.</p>

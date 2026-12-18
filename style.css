@@ -433,3 +433,15 @@ body.freemode #hBoardWrap{display:none}
 .phid{margin:8px 0 0;font-weight:800;color:var(--mut);font-size:18px}
 #mBuzz .prow select{flex:1}
 #mBuzz input[type=range]{width:100%}
+
+/* ===== v5: Decks, KI ===== */
+.kipage{max-width:860px}
+.kipage .lead{font-size:17px;margin:8px 0 0}
+.kiform .row{align-items:flex-end}
+.prompt{white-space:pre-wrap;font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;margin:0 0 12px;max-height:340px;overflow:auto;color:var(--ink)}
+#kiIn{width:100%;font:500 14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:12px}
+.kifmt{margin-top:24px;background:var(--surf);border-radius:var(--r-lg);padding:16px 20px}
+.kifmt summary{cursor:pointer;font-weight:800}
+.kifmt code{background:var(--surf2);padding:1px 6px;border-radius:4px}
+.nchoice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nchoice .mode{padding:14px}
