@@ -17,6 +17,18 @@ window.QR_CONFIG = {
   // und hier eintragen, z. B. 'https://DEINNAME.metered.live/api/v1/turn/credentials?apiKey=…'
   turnUrl: '',
 
+  // Firebase (Google-Anmeldung + Decks in der Cloud). Diese Werte sind öffentlich und dürfen im Code stehen;
+  // geschützt wird alles über die Firestore-Regeln (jeder sieht nur seine eigenen Decks).
+  // null = keine Anmeldung, Decks bleiben nur im Browser.
+  firebase: {
+    apiKey: 'AIzaSyDK4Z_xvubVZSd6IPGxqm2cd_MOZ0cMj0U',
+    authDomain: 'quizraster.firebaseapp.com',
+    projectId: 'quizraster',
+    storageBucket: 'quizraster.firebasestorage.app',
+    messagingSenderId: '850153740785',
+    appId: '1:850153740785:web:bf92301c617125c2afcc50'
+  },
+
   // STUN/TURN-Server für WebRTC. Ein TURN-Server hilft, wenn Handys im Mobilfunknetz nicht verbinden.
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },

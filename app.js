@@ -129,7 +129,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues
 async function packList(ref){/* ref: pk:<pack>:<ep|mix> */const m=/^pk:([\w-]+):(\d+|mix)$/.exec(ref||'');if(!m)return null;const P=PACKS.find(x=>x.id===m[1]);const D=await loadPack(m[1]);if(!P||!D)return null;
   if(m[2]==='mix'){const all=D.eps.flatMap(e=>e.qs.map(q=>({q:q[0],a:q[1],h:[q[2],e.t].filter(Boolean).join(' · ')})));return normList({id:'pk'+uid(8),title:P.title+' – Zufallsmix',note:P.note,qs:shuffle(all).slice(0,50)})}
   const e=D.eps[+m[2]];if(!e)return null;return normList({id:'pk'+uid(8),title:e.t,note:P.note,yt:e.yt,qs:e.qs.map(q=>({q:q[0],a:q[1],h:q[2]||''}))})}
-async function ensureSample(){if(LS.get('qr.seeded',false))return;try{const all=await IDB.all('boards');if(!all.length)await IDB.put('boards',sampleBoard());LS.set('qr.seeded',true)}catch{}}
+async function ensureSample(){if(LS.get('qr.seeded',false))return;try{const all=await IDB.all('boards');if(!all.length){const sb=sampleBoard();LS.set('qr.sampleId',sb.id);await IDB.put('boards',sb)}LS.set('qr.seeded',true)}catch{}}
 
 /* ================= modals ================= */
 function openModal(id){const m=$('#'+id);m.hidden=false;const f=m.querySelector('input:not([type=file]):not([type=checkbox]),textarea,select');setTimeout(()=>f&&f.focus(),30)}
@@ -143,7 +143,7 @@ $('#askNo').addEventListener('click',()=>{$('#mAsk').hidden=true;const r=askRes;
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:/\.csv$/.test(name)?'text/csv;charset=utf-8':'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ================= boards list ================= */
-async function enterBoards(){showView('boards');const tok=viewTok;await ensureSample();BOARDS=await listBoards();if(tok!==viewTok)return;renderBoards()}
+async function enterBoards(){showView('boards');const tok=viewTok;await ensureSample();BOARDS=await listBoards();if(tok!==viewTok)return;renderBoards();renderAcct();if(Cloud.user&&!Cloud.busy&&Date.now()-Cloud.last>60000)cloudSync()}
 function renderBoards(){renderPacks();if(!BOARDS.length){$('#boardList').innerHTML='<div class="empty" style="grid-column:1/-1">Noch keine Boards.</div>';return}
   $('#boardList').innerHTML=BOARDS.map(b=>{if(b.kind==='list')return`<div class="item"><div class="lprev"><i></i><i></i><i></i></div><b>${esc(b.title)}</b><span class="mut" style="font-size:14px">Fragenliste · ${b.qs.length} Fragen · ${esc(ago(b.updatedAt))}</span><div class="acts"><a class="btn sm pri" href="#ledit-${esc(b.id)}">Bearbeiten</a><button class="btn sm" data-play="${esc(b.id)}">Spielen</button><button class="btn sm" data-exp="${esc(b.id)}">Export</button><button class="btn sm" data-dup="${esc(b.id)}">Kopie</button><button class="btn sm danger" data-del="${esc(b.id)}">Löschen</button></div></div>`;const C=b.cats.length,R=rowsOf(b);let filled=0;b.cats.forEach(c=>c.clues.forEach(q=>{if(q.q||q.qi)filled++}));return`<div class="item"><div class="bprev" style="grid-template-columns:repeat(${C},1fr)">${'<span class="h"></span>'.repeat(C)}${'<span></span>'.repeat(C*Math.min(R,3))}</div><b>${esc(b.title)}</b><span class="mut" style="font-size:14px">${C} × ${R} · ${filled}/${C*R} Felder ausgefüllt${b.fin.q?' · mit Finale':''} · ${esc(ago(b.updatedAt))}</span><div class="acts"><a class="btn sm pri" href="#edit-${esc(b.id)}">Bearbeiten</a><button class="btn sm" data-play="${esc(b.id)}">Spielen</button><button class="btn sm" data-exp="${esc(b.id)}">Export</button><button class="btn sm" data-dup="${esc(b.id)}">Kopie</button><button class="btn sm danger" data-del="${esc(b.id)}">Löschen</button></div></div>`}).join('')}
 const fileName=t=>(t.replace(/[^\wäöüÄÖÜß -]/g,'').trim().replace(/\s+/g,'-')||'board')+'.quizraster.json';
@@ -1115,9 +1115,97 @@ $('#pCamToggle').addEventListener('click',async()=>{if(PCAM.stream){PCAM.stop();
 $('#pCamSel').addEventListener('change',async e=>{try{await PCAM.start(e.target.value);LS.set('qr.camdev',e.target.value);setCamUi()}catch(err){toast(camErr(err))}});
 ['crZ','crX','crY'].forEach(k=>$('#'+k).addEventListener('input',()=>{pCrop={z:+$('#crZ').value,x:+$('#crX').value,y:+$('#crY').value};LS.set('qr.crop',pCrop);applyCrop($('#pPrev'),pCrop);clearTimeout(window._pc);window._pc=setTimeout(()=>{if(PCONN&&PCONN.open)PCONN.send({t:'cam',on:!!PCAM.stream,crop:pCrop})},120)}));
 
+/* ================= Konto & Cloud (Firebase) ================= */
+// Decks liegen weiter in IndexedDB. Mit Google-Anmeldung wird zusätzlich nach users/{uid}/decks/{id} gespiegelt.
+// Kleine Decks stehen direkt im Dokument (Feld d), große werden in Teile zu je max. ~900 KB zerlegt (Firestore-Limit 1 MiB).
+const FBC=CFG.firebase&&CFG.firebase.apiKey?CFG.firebase:null;
+const VEND=(($('script[src*="peerjs"]')||{}).getAttribute?.('src')||'vendor/peerjs.min.js').replace(/peerjs\.min\.js.*$/,'');
+const Cloud={user:null,st:'',err:'',busy:false,again:false,R:new Map(),last:0,dirty:new Set(),dels:new Set(LS.get('qr.pendDel',[])),api:null,p:null,fsP:null,t:null};
+const saveDels=()=>LS.set('qr.pendDel',[...Cloud.dels]);
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('Laden fehlgeschlagen: '+src));document.head.appendChild(s)})}
+function fbInit(){if(!FBC)return Promise.reject(new Error('nocfg'));if(Cloud.p)return Cloud.p;
+  Cloud.p=(async()=>{if(!window.firebase)await loadScript(VEND+'firebase-app-compat.js');if(!firebase.auth)await loadScript(VEND+'firebase-auth-compat.js');
+    if(!firebase.apps.length)firebase.initializeApp(FBC);const auth=firebase.auth();auth.languageCode='de';
+    await new Promise(res=>{let first=true;auth.onAuthStateChanged(u=>{onUser(u);if(first){first=false;res()}})});return auth})();
+  Cloud.p.catch(e=>{console.warn(e);Cloud.p=null;LS.set('qr.login',false);renderAcct()});return Cloud.p}
+function fsInit(){if(Cloud.fsP)return Cloud.fsP;Cloud.fsP=(async()=>{if(!firebase.firestore)await loadScript(VEND+'firebase-firestore-compat.js');return firebase.firestore()})();Cloud.fsP.catch(()=>Cloud.fsP=null);return Cloud.fsP}
+// Speicher-Adapter (im Test austauschbar)
+const FSAPI={
+  async list(uid){const db=await fsInit(),snap=await db.collection('users').doc(uid).collection('decks').get(),m=new Map();snap.forEach(d=>m.set(d.id,d.data()));return m},
+  async setMeta(uid,id,m){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).set(m)},
+  async setPart(uid,id,pid,d){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).set({d})},
+  async getPart(uid,id,pid){const db=await fsInit(),x=await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).get();return x.exists?x.data().d:null},
+  async delPart(uid,id,pid){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).delete()}};
+Cloud.api=FSAPI;
+const PART=900000;
+function chunkStr(s){const enc=new TextEncoder(),out=[];let i=0;while(i<s.length){let len=Math.min(PART,s.length-i);for(;;){let e=i+len;if(e<s.length){const c=s.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}const part=s.slice(i,e);if(enc.encode(part).length<=PART||len<1000){out.push(part);i=e;break}len=Math.floor(len*.6)}}return out}
+const deckMeta=d=>({title:String(d.title||'').slice(0,100),kind:d.kind==='list'?'list':'board',updatedAt:Number(d.updatedAt)||Date.now()});
+async function cloudUpload(u,d,prev){const api=Cloud.api,json=JSON.stringify(d),parts=chunkStr(json);let m=deckMeta(d);
+  if(parts.length<=1)m.d=json;else{const v=uid(8);for(let i=0;i<parts.length;i++)await api.setPart(u,d.id,v+'_'+i,parts[i]);m.v=v;m.n=parts.length}
+  await api.setMeta(u,d.id,m);await dropParts(u,d.id,prev);Cloud.R.set(d.id,m)}
+async function dropParts(u,id,prev){if(prev&&prev.v&&prev.n)for(let i=0;i<prev.n;i++)await Cloud.api.delPart(u,id,prev.v+'_'+i).catch(()=>{})}
+async function cloudDownload(u,id,m){let json=m.d;if(json==null&&m.v&&m.n){const ps=[];for(let i=0;i<m.n;i++){const p=await Cloud.api.getPart(u,id,m.v+'_'+i);if(p==null)return null;ps.push(p)}json=ps.join('')}
+  if(typeof json!=='string')return null;try{const o=JSON.parse(json);const d=normAny(o);d.id=id;d.updatedAt=Number(m.updatedAt)||d.updatedAt;return d}catch(e){console.warn('Deck kaputt',id,e);return null}}
+async function cloudTomb(u,id,prev){const m={title:prev&&prev.title||'',kind:prev&&prev.kind||'board',updatedAt:Date.now(),del:true};await Cloud.api.setMeta(u,id,m);await dropParts(u,id,prev);Cloud.R.set(id,m)}
+const isFreshSample=d=>d.id===LS.get('qr.sampleId','')&&(d.updatedAt||0)-(d.createdAt||0)<1500;
+// IndexedDB-Schreibzugriffe auf Decks mitbekommen
+const idbPut=IDB.put.bind(IDB),idbDel=IDB.del.bind(IDB);
+IDB.put=(s,v)=>idbPut(s,v).then(r=>{if(s==='boards'&&v&&v.id)cloudDirty(v.id);return r});
+IDB.del=(s,k)=>idbDel(s,k).then(r=>{if(s==='boards'){Cloud.dels.add(k);saveDels();Cloud.dirty.delete(k);cloudKick(1500)}return r});
+function cloudDirty(id){if(!Cloud.user)return;Cloud.dirty.add(id);cloudKick(6000)}
+function cloudKick(ms){if(!Cloud.user)return;clearTimeout(Cloud.t);Cloud.t=setTimeout(cloudPush,ms)}
+async function cloudPush(){if(!Cloud.user)return;if(Cloud.busy){Cloud.again=true;return}Cloud.busy=true;const u=Cloud.user.uid;let ok=true;
+  try{if(!Cloud.last)await cloudPull(u);
+    for(const id of[...Cloud.dels]){const r=Cloud.R.get(id);if(r&&!r.del)await cloudTomb(u,id,r);Cloud.dels.delete(id);saveDels()}
+    const own=LS.get('qr.own',{});
+    for(const id of[...Cloud.dirty]){Cloud.dirty.delete(id);const d=await IDB.get('boards',id).catch(()=>null);if(!d||(own[id]&&own[id]!==u)||isFreshSample(d))continue;
+      const r=Cloud.R.get(id);if(r&&!r.del&&(r.updatedAt||0)>=(d.updatedAt||0))continue;setAcctSt('sync');await cloudUpload(u,d,r);own[id]=u;LS.set('qr.own',own)}}
+  catch(e){ok=false;cloudErr(e)}finally{Cloud.busy=false;if(ok)setAcctSt('ok');if(Cloud.again){Cloud.again=false;setTimeout(cloudPush,300)}}}
+async function cloudPull(u){Cloud.R=await Cloud.api.list(u);Cloud.last=Date.now()}
+// Voller Abgleich: neuere Seite gewinnt, Löschungen als Grabstein (del:true)
+async function cloudSync(){if(!Cloud.user)return;if(Cloud.busy){Cloud.again=true;return}Cloud.busy=true;setAcctSt('sync');const u=Cloud.user.uid;let changed=false,ok=true;
+  try{await cloudPull(u);const R=Cloud.R,own=LS.get('qr.own',{}),locals=await IDB.all('boards'),L=new Map(locals.map(d=>[d.id,d]));
+    for(const id of[...Cloud.dels]){const r=R.get(id);if(r&&!r.del)await cloudTomb(u,id,r);Cloud.dels.delete(id);saveDels()}
+    for(const[id,r]of R){const l=L.get(id);
+      if(r.del){if(l&&own[id]===u&&(l.updatedAt||0)<=(r.updatedAt||0)){await idbDel('boards',id);L.delete(id);delete own[id];changed=true}continue}
+      if(l&&own[id]&&own[id]!==u)continue;
+      if(!l||(r.updatedAt||0)>(l.updatedAt||0)){const d=await cloudDownload(u,id,r);if(d){await idbPut('boards',d);L.set(id,d);own[id]=u;changed=true}}}
+    for(const l of L.values()){if(own[l.id]&&own[l.id]!==u)continue;if(isFreshSample(l))continue;const r=R.get(l.id);
+      if(r&&r.del){if(own[l.id]===u)continue}
+      else if(r&&(r.updatedAt||0)>=(l.updatedAt||0)){own[l.id]=u;continue}
+      await cloudUpload(u,l,r);own[l.id]=u}
+    LS.set('qr.own',own);Cloud.dirty.clear()}
+  catch(e){ok=false;cloudErr(e)}finally{Cloud.busy=false;if(ok)setAcctSt('ok');if(changed&&curView==='boards')enterBoards();if(Cloud.again){Cloud.again=false;setTimeout(cloudPush,300)}}}
+function cloudErr(e){console.warn('Cloud',e);const c=e&&e.code||'';Cloud.err=c==='permission-denied'?'Kein Zugriff (Regeln)':c==='resource-exhausted'?'Tageslimit erreicht, morgen geht es weiter':c==='unavailable'||!navigator.onLine?'Offline – wird später abgeglichen':'Abgleich fehlgeschlagen';setAcctSt('err')}
+function onUser(u){const was=Cloud.user&&Cloud.user.uid;Cloud.user=u||null;LS.set('qr.login',!!u);if(!u){Cloud.R=new Map();Cloud.last=0;Cloud.dirty.clear();Cloud.st=''}renderAcct();if(u&&u.uid!==was)cloudSync()}
+async function signIn(){try{const auth=await fbInit();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await auth.signInWithPopup(p)}
+  catch(e){const c=e&&e.code||'';console.warn(e);if(/popup-closed|cancelled-popup/.test(c))return;
+    toast(c==='auth/popup-blocked'?'Das Anmeldefenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.':c==='auth/unauthorized-domain'?'Anmelden geht nur auf der offiziellen Quizraster-Seite.':c==='auth/network-request-failed'?'Keine Verbindung zu Google.':'Anmelden hat nicht geklappt.',5000)}}
+async function signOut(){const ok=await ask({title:'Abmelden?',text:'Deine Decks bleiben in deinem Konto gespeichert. In diesem Browser bleiben sie auch, bis du sie löschst.',ok:'Abmelden'});if(!ok)return;
+  if(Cloud.dirty.size||Cloud.dels.size)await cloudPush().catch(()=>{});try{await firebase.auth().signOut()}catch(e){console.warn(e)}acctPop(false);toast('Abgemeldet')}
+function setAcctSt(s){Cloud.st=s;if(s!=='err')Cloud.err='';renderAcct()}
+function renderAcct(){const box=$('#acct');if(!box)return;box.hidden=!FBC;const u=Cloud.user;$('#acctIn').hidden=!!u;$('#acctMe').hidden=!u;
+  if(u){const n=u.displayName||u.email||'Konto';const av=$('#acctAv');if(u.photoURL&&/^https:\/\//.test(u.photoURL)){if(!av.querySelector('img')||av.dataset.src!==u.photoURL){av.dataset.src=u.photoURL;av.innerHTML='';const im=new Image();im.referrerPolicy='no-referrer';im.alt='';im.onerror=()=>{av.textContent=n.trim()[0].toUpperCase()};im.src=u.photoURL;av.appendChild(im)}}else av.textContent=n.trim()[0].toUpperCase();
+    $('#acctName').textContent=u.displayName||'Angemeldet';$('#acctMail').textContent=u.email||'';$('#acctMe').title=n;
+    $('#acctDot').className='acct-dot '+(Cloud.st||'');$('#acctSt').textContent=Cloud.st==='sync'?'Decks werden abgeglichen …':Cloud.st==='err'?Cloud.err:Cloud.last?'Decks sind auf allen Geräten aktuell.':'Noch nicht abgeglichen.'}
+  const dn=$('#deckNote');if(dn){if(!FBC)dn.textContent='Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.';
+    else if(u)dn.textContent='In deinem Google-Konto gespeichert ('+(u.email||u.displayName||'angemeldet')+') und auf jedem Gerät da, auf dem du angemeldet bist.';
+    else dn.innerHTML='Nur in diesem Browser gespeichert. <button class="linkbtn" type="button" data-signin>Mit Google anmelden</button>, damit deine Decks auf allen Geräten da sind.'}}
+function acctPop(show){const p=$('#acctPop');p.hidden=!show;$('#acctMe').setAttribute('aria-expanded',show?'true':'false')}
+$('#acctIn').addEventListener('click',signIn);
+document.addEventListener('click',e=>{if(e.target.closest('[data-signin]')){e.preventDefault();signIn();return}
+  if(e.target.closest('#acctMe')){acctPop($('#acctPop').hidden);return}if(!e.target.closest('#acctPop'))acctPop(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPop').hidden)acctPop(false)});
+$('#acctSync').addEventListener('click',()=>cloudSync());
+$('#acctOut').addEventListener('click',signOut);
+document.addEventListener('visibilitychange',()=>{if(!Cloud.user)return;if(document.visibilityState==='hidden'){if(Cloud.dirty.size||Cloud.dels.size){clearTimeout(Cloud.t);cloudPush()}}else if(Date.now()-Cloud.last>60000)cloudSync()});
+window.addEventListener('online',()=>{if(Cloud.user)cloudSync()});
+renderAcct();
+if(FBC&&LS.get('qr.login',false))fbInit().catch(()=>{});
+
 /* ================= boot ================= */
 {const q=new URLSearchParams(location.search).get('join');if(q&&/^[A-Za-z0-9]{4}$/.test(q)&&!location.hash)location.hash='join-'+q.toUpperCase()}
 if(!window.indexedDB)toast('Dieser Browser kann nichts speichern (privater Modus?).',6000);
-if(new URLSearchParams(location.search).has('qrtest'))window.__qr={IDB,normBoard,listBoards,createRoom,setCtl:v=>{CTL=v},setBoards:v=>{BOARDS=v},get SINK(){return SINK},get INK(){return INK},get PINK(){return PINK},get SAUD(){return SAUD}};
+if(new URLSearchParams(location.search).has('qrtest'))window.__qr={IDB,Cloud,cloudSync,cloudPush,onUser,chunkStr,normBoard,listBoards,createRoom,setCtl:v=>{CTL=v},setBoards:v=>{BOARDS=v},get SINK(){return SINK},get INK(){return INK},get PINK(){return PINK},get SAUD(){return SAUD}};
 route();
 }

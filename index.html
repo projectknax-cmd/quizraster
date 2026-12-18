@@ -4,17 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quizraster – Gameshows für Streams</title>
-<meta name="description" content="Quizshows mit Gästen streamen: Board, Handy-Buzzer, Kameras direkt im Overlay. Kostenlos, ohne Anmeldung.">
+<meta name="description" content="Quizshows mit Gästen streamen: Board, Handy-Buzzer, Kameras direkt im Overlay. Kostenlos und ohne Anmeldung spielbar.">
 <meta name="theme-color" content="#001316">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 23'%3E%3Crect width='23' height='23' rx='5' fill='%23001316'/%3E%3Cg fill='%23004f59'%3E%3Crect x='3' y='3' width='5' height='5'/%3E%3Crect x='9' y='3' width='5' height='5'/%3E%3Crect x='15' y='3' width='5' height='5'/%3E%3Crect x='3' y='9' width='5' height='5'/%3E%3Crect x='15' y='9' width='5' height='5'/%3E%3Crect x='3' y='15' width='5' height='5'/%3E%3Crect x='9' y='15' width='5' height='5'/%3E%3Crect x='15' y='15' width='5' height='5'/%3E%3C/g%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f97770'/%3E%3C/svg%3E">
 <link rel="preload" href="inter-tight-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-tight-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1797601623">
+<link rel="stylesheet" href="style.css?v=1797602345">
 </head>
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-appname>Quizraster</span></a>
   <nav class="nav"><a href="#" data-nav="home">Spielen</a><a href="#boards" data-nav="boards">Decks</a><a href="#kamera" data-nav="kamera">Kamera einrichten</a></nav>
+  <div class="acct" id="acct" hidden>
+    <button class="btn sm" id="acctIn" type="button"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Anmelden</button>
+    <button class="acct-me" id="acctMe" type="button" hidden aria-haspopup="true" aria-expanded="false"><span class="acct-av" id="acctAv"></span><span class="acct-dot" id="acctDot"></span></button>
+    <div class="acct-pop" id="acctPop" hidden>
+      <b id="acctName"></b><span class="mut" id="acctMail"></span>
+      <span class="acct-st" id="acctSt"></span>
+      <div class="btnrow"><button class="btn sm" id="acctSync" type="button">Jetzt abgleichen</button><button class="btn sm" id="acctOut" type="button">Abmelden</button></div>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -71,7 +80,7 @@
 <!-- BOARDS -->
 <section id="v-boards" class="view" hidden>
   <div class="wrap">
-    <div class="sec" style="margin-top:40px"><div><h2>Meine Decks</h2><p class="mut" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
+    <div class="sec" style="margin-top:40px"><div><h2>Meine Decks</h2><p class="mut" id="deckNote" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
       <div class="btnrow"><button class="btn pri" id="bNewDeck">Neues Deck</button><a class="btn" href="#ki">Mit KI erstellen</a><label class="btn" style="margin:0">Datei hochladen<input type="file" id="bImport" accept=".json,.txt,.csv,.tsv,application/json,text/plain,text/csv" hidden></label></div></div>
     <div class="list" id="boardList"></div>
     <div class="sec"><div><h2>Fertige Decks</h2><p class="mut" style="margin:6px 0 0">Zum direkt Spielen. Mit „Kopie bearbeiten“ machst du daraus deine eigene Version.</p></div></div>
@@ -458,10 +467,10 @@
 <input type="file" id="fileIn" accept="image/*" hidden>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js?v=1797601623"></script>
+<script src="config.js?v=1797602345"></script>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="packs.js?v=1797601623"></script>
-<script src="app.js?v=1797601623"></script>
+<script src="packs.js?v=1797602345"></script>
+<script src="app.js?v=1797602345"></script>
 </body>
 </html>
