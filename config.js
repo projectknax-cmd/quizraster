@@ -12,6 +12,11 @@ window.QR_CONFIG = {
   // peer: { host: 'peer.deine-domain.de', port: 443, path: '/', secure: true },
   peer: null,
 
+  // TURN-Zugang (empfohlen). Hilft, wenn Uni-, Firmen- oder Mobilfunknetze direkte Verbindungen blocken.
+  // Kostenlos: Konto bei metered.ca anlegen (Open Relay, 20 GB/Monat), dort die "TURN Credentials API"-Adresse kopieren
+  // und hier eintragen, z. B. 'https://DEINNAME.metered.live/api/v1/turn/credentials?apiKey=…'
+  turnUrl: '',
+
   // STUN/TURN-Server für WebRTC. Ein TURN-Server hilft, wenn Handys im Mobilfunknetz nicht verbinden.
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },

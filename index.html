@@ -23,26 +23,35 @@
   <div class="wrap hub">
     <div class="hubhead">
       <h1>Gameshows für deinen Stream.</h1>
-      <p class="mut">Modus wählen, Raum öffnen, Link in Discord posten. Gäste buzzern im Browser, ihre Kameras landen direkt im Overlay.</p>
+      <p class="mut">Allein üben, mit Freunden spielen oder selbst moderieren. Alles läuft im Browser, und die Stream-Ausgabe für OBS ist immer dabei.</p>
     </div>
-    <div class="modes" id="modes">
-      <button class="mode on" data-mode="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><span>Kategorien und Punkte. Wer am Zug ist, wählt ein Feld.</span></button>
-      <button class="mode" data-mode="free"><span class="mi mi-buzz" aria-hidden="true"><i></i></span><b>Buzzer-Runde</b><span>Du stellst Fragen frei, wer zuerst buzzert, antwortet.</span></button>
+    <div class="step"><span>1</span>Spiel wählen</div>
+    <div class="modes" id="games">
+      <button class="mode on" data-game="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><span>Kategorien, Punktwerte, Daily Double und Finalrunde.</span></button>
+      <button class="mode" data-game="free"><span class="mi mi-buzz" aria-hidden="true"><i></i></span><b>Buzzer-Runde</b><span>Du stellst Fragen frei, wer zuerst buzzert, antwortet.</span></button>
       <div class="mode soon"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Schätzfragen</b><span>Wer am nächsten dran ist, gewinnt.</span><em>bald</em></div>
       <div class="mode soon"><span class="mi mi-poll" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Umfrage-Duell</b><span>Die häufigsten Antworten finden.</span><em>bald</em></div>
     </div>
+    <div id="ctlWrap">
+      <div class="step"><span>2</span>Wie wollt ihr spielen?</div>
+      <div class="modes ctls" id="ctls">
+        <button class="mode" data-ctl="alone"><b>Allein üben</b><span>Du spielst ein Board durch, tippst deine Antworten und siehst sofort, ob sie stimmen.</span></button>
+        <button class="mode on" data-ctl="auto"><b>Mit Freunden</b><span>Du bist Gastgeber und spielst mit. Niemand sieht die Lösungen vorher, Antworten werden automatisch geprüft.</span></button>
+        <button class="mode" data-ctl="mod"><b>Mit Moderator</b><span>Du leitest die Show, siehst die Lösungen und entscheidest, was richtig ist.</span></button>
+      </div>
+    </div>
     <div class="cols">
       <form class="panel" id="fCreate">
-        <h2>Raum öffnen</h2>
+        <h2 id="crTitle">Raum öffnen</h2>
         <div class="row">
           <div><label for="crName">Name der Show</label><input id="crName" maxlength="40" placeholder="Spieleabend"></div>
           <div id="crBoardWrap"><label for="crBoard">Board</label><select id="crBoard"></select></div>
         </div>
         <div class="row">
-          <div style="flex:0 1 auto"><label>Spielen als</label><div class="seg"><label><input type="radio" name="crMode" value="solo" checked>Jeder für sich</label><label><input type="radio" name="crMode" value="team">Teams</label></div></div>
-          <div style="flex:1 1 220px"><label class="chk" style="margin-top:22px"><input type="checkbox" id="crRule" checked> Wer am Zug ist, antwortet zuerst</label></div>
+          <div style="flex:0 1 auto" id="crModeWrap"><label>Spielen als</label><div class="seg"><label><input type="radio" name="crMode" value="solo" checked>Jeder für sich</label><label><input type="radio" name="crMode" value="team">Teams</label></div></div>
+          <div style="flex:1 1 220px" id="crRuleWrap"><label class="chk" style="margin-top:22px"><input type="checkbox" id="crRule" checked> Wer am Zug ist, antwortet zuerst</label></div>
         </div>
-        <div class="row"><button class="btn pri" type="submit">Raum öffnen</button><a class="btn" href="#boards">Boards bearbeiten</a></div>
+        <div class="row"><button class="btn pri" type="submit" id="crGo">Raum öffnen</button><a class="btn" href="#boards">Boards bearbeiten</a></div>
       </form>
       <form class="panel" id="fJoin">
         <h2>Beitreten</h2>
@@ -146,6 +155,16 @@
 <section id="v-player" class="view" hidden>
   <div class="player">
     <div class="pbar"><a class="btn sm" href="#" aria-label="Verlassen">←</a><span class="av sm" id="pAv"></span><b id="pName"></b><span class="pts" id="pScore">–</span></div>
+    <div class="phbar" id="pHost" hidden>
+      <span class="net" id="pNet"><i></i><span>Verbinde…</span></span>
+      <span class="pcode" id="pCodeWrap">Code <b id="pCode"></b></span>
+      <span class="sp"></span>
+      <button class="btn sm" id="pCopyJoin">Spieler-Link kopieren</button>
+      <button class="btn sm" id="pCopyStage">Stream-Link kopieren</button>
+      <button class="btn sm" id="pSet">Einstellungen</button>
+      <button class="btn sm" id="pFinBtn">Finale</button>
+      <button class="btn sm" id="pEndBtn">Beenden</button>
+    </div>
     <div class="pin">
       <form class="pjoin panel" id="pJoin" hidden>
         <h2>Raum <span id="pJoinCode" class="acc"></span></h2>
@@ -155,12 +174,24 @@
         <button class="btn pri" type="submit">Beitreten</button>
       </form>
       <div id="pMain" hidden class="pmain">
+       <div class="pcol" id="pCol">
         <div class="pstat" id="pStat"></div>
         <div class="pteam" id="pTeam"></div>
         <div class="teams" id="pTeams" hidden></div>
+        <div class="board pboard" id="pBoard" hidden></div>
+        <div class="pclue" id="pClue" hidden>
+          <div class="ptm"><i id="pTm"></i></div>
+          <small id="pCat"></small><p id="pTxt"></p><img id="pImg" alt="Bild zur Frage" hidden>
+          <form class="pform" id="pDDF" hidden><label for="pDDIn">Einsatz: <span id="pDDMax"></span></label><div class="prow"><input id="pDDIn" type="number" inputmode="numeric" min="5"><button class="btn pri" type="submit">Setzen</button></div></form>
+          <form class="pform" id="pAnsF" hidden><label for="pAnsIn">Deine Antwort</label><div class="prow"><input id="pAnsIn" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri" type="submit">Antworten</button></div><button type="button" class="btn sm" id="pPass">Passen</button></form>
+          <div class="pa" id="pAns" hidden></div>
+          <div class="patt" id="pAtt"></div>
+          <button class="btn pri" id="pNext" hidden>Weiter</button>
+        </div>
         <button class="buzzer" id="pBuzz" disabled>Buzz</button>
         <div class="pfin panel" id="pFin" hidden></div>
-        <div class="pclue" id="pClue" hidden><small id="pCat"></small><p id="pTxt"></p><img id="pImg" alt="Bild zur Frage" hidden><div class="pa" id="pAns" hidden></div></div>
+       </div>
+       <div class="pside" id="pSide">
         <div class="panel campanel" id="pCamPanel">
           <div class="cp-head"><b>Kamera</b><span class="mut small" id="pCamState">aus</span><span class="sp"></span><button class="btn sm" id="pCamToggle">Kamera an</button></div>
           <div id="pCamBody" hidden>
@@ -172,6 +203,7 @@
         </div>
         <ol class="rank" id="pRank"></ol>
         <button class="btn sm" id="pProfile" style="align-self:center">Name oder Bild ändern</button>
+       </div>
       </div>
     </div>
   </div>
@@ -282,14 +314,15 @@
 <div class="modal" id="mSet" hidden>
   <div class="sheet sm">
     <div class="shd"><h3>Einstellungen</h3><button class="x" data-close aria-label="Schließen">×</button></div>
-    <div><label for="sTimer">Antwortzeit</label><select id="sTimer"><option value="0">Kein Timer</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option></select></div>
+    <div><label for="sTimer" id="sTimerL">Antwortzeit</label><select id="sTimer"><option value="0">Kein Timer</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option></select></div>
     <label class="chk"><input type="checkbox" id="sRule"> Wer am Zug ist, antwortet zuerst</label>
-    <label class="chk"><input type="checkbox" id="sAuto"> Buzzer sofort freigeben, wenn ein Feld aufgeht</label>
+    <div id="wATime" hidden><label for="sATime">Zeit zum Antworten</label><select id="sATime"><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option></select></div>
+    <label class="chk" id="wAuto"><input type="checkbox" id="sAuto"> Buzzer sofort freigeben, wenn ein Feld aufgeht</label>
     <label class="chk"><input type="checkbox" id="sNeg"> Punktabzug bei falscher Antwort</label>
-    <label class="chk"><input type="checkbox" id="sPhone"> Fragen auch auf den Geräten der Spieler zeigen</label>
+    <label class="chk" id="wPhone"><input type="checkbox" id="sPhone"> Fragen auch auf den Geräten der Spieler zeigen</label>
     <label class="chk"><input type="checkbox" id="sSound"> Sounds in der Stream-Ausgabe</label>
-    <div><label for="sHostName">Dein Name im Stream</label><input id="sHostName" maxlength="24"></div>
-    <p class="mut small" style="margin:0">Tasten: Leertaste aufdecken · B Buzzer · A für alle freigeben · R richtig · F falsch · Esc zurück. Namen anklicken = am Zug.</p>
+    <div id="wHostName"><label for="sHostName">Dein Name im Stream</label><input id="sHostName" maxlength="24"></div>
+    <p class="mut small" style="margin:0" id="sKeys">Tasten: Leertaste aufdecken · B Buzzer · A für alle freigeben · R richtig · F falsch · Esc zurück. Namen anklicken = am Zug.</p>
     <div class="sft" style="justify-content:flex-start"><button class="btn sm" id="sReload">Board neu laden</button><button class="btn sm" id="sResetUsed">Felder zurücksetzen</button><button class="btn sm danger" id="sReset">Neues Spiel</button></div>
   </div>
 </div>
