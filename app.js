@@ -807,7 +807,9 @@ function autoPick(e,c,r){if(S.status!=='play'||S.cur||!B||!S.ents[e])return;cons
   else{autoOpenBuzz();return}
   commit()}
 function startAns(){if(S.set.atime>0)startTimer(S.set.atime,'ans');else stopTimer()}
-function autoOpenBuzz(){const C=S.cur;C.aw=null;S.buzz.q=[];const el=onlineEnts().filter(id=>!S.buzz.x.includes(id));if(!el.length){autoReveal();return}S.buzz.open=true;startTimer(S.set.timer||15,'buzz');commit()}
+function autoOpenBuzz(){const C=S.cur;C.aw=null;S.buzz.q=[];const el=onlineEnts().filter(id=>!S.buzz.x.includes(id));if(!el.length){autoReveal();return}
+  // nur eine Person im Raum: kein Buzzer, direkt antworten
+  if(el.length===1&&onlineEnts().length===1){C.aw=el[0];S.buzz.q=[el[0]];S.buzz.ex=el[0];startAns();commit();return}S.buzz.open=true;startTimer(S.set.timer||15,'buzz');commit()}
 function autoBuzz(e,k){const C=S.cur;if(!C||C.k!==k||C.phase!=='q'||!S.buzz.open||C.aw||!S.ents[e]||S.buzz.x.includes(e))return;S.buzz.open=false;S.buzz.q=[e];C.aw=e;startAns();commit()}
 function autoDD(e,k,w){const C=S.cur;if(!C||C.k!==k||C.phase!=='dd'||C.ddp!==e)return;const mx=ddMax();w=Math.round(Number(w));if(!Number.isFinite(w))return;C.w=Math.max(5,Math.min(mx,w));C.phase='q';C.aw=e;startAns();commit()}
 function autoAnswer(e,k,a){const C=S.cur;if(!C||C.k!==k||C.phase!=='q'||C.aw!==e)return;const q=curClue();a=clean(a,120);autoResult(e,a,matchAnswer(a,q?q.a:''),false)}
@@ -1229,6 +1231,8 @@ const FSAPI={
   async setMeta(uid,id,m){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).set(m)},
   async setPart(uid,id,pid,d){const db=await fsInit();await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).set({d})},
   async getPart(uid,id,pid){const db=await fsInit(),x=await db.collection('users').doc(uid).collection('decks').doc(id).collection('parts').doc(pid).get();return x.exists?x.data().d:null},
+  async getProfile(u){await fbInit();const db=await fsInit(),x=await db.collection('users').doc(u).collection('meta').doc('profile').get();return x.exists?x.data():null},
+  async setProfile(u,p){await fbInit();const db=await fsInit();await db.collection('users').doc(u).collection('meta').doc('profile').set(p)},
   async report(d){await fbInit();const db=await fsInit();await db.collection('reports').add(d)},
   async reports(){await fbInit();const db=await fsInit(),snap=await db.collection('reports').orderBy('at','desc').limit(300).get(),out=[];snap.forEach(x=>out.push(Object.assign({id:x.id},x.data())));return out},
   async delReport(id){await fbInit();const db=await fsInit();await db.collection('reports').doc(id).delete()},
@@ -1274,7 +1278,7 @@ async function cloudSync(){if(!Cloud.user)return;if(Cloud.busy){Cloud.again=true
     LS.set('qr.own',own);Cloud.dirty.clear()}
   catch(e){ok=false;cloudErr(e)}finally{Cloud.busy=false;if(ok)setAcctSt('ok');if(changed&&curView==='boards')enterBoards();if(Cloud.again){Cloud.again=false;setTimeout(cloudPush,300)}}}
 function cloudErr(e){console.warn('Cloud',e);const c=e&&e.code||'';Cloud.err=c==='permission-denied'?'Kein Zugriff (Regeln)':c==='resource-exhausted'?'Tageslimit erreicht, morgen geht es weiter':c==='unavailable'||!navigator.onLine?'Offline – wird später abgeglichen':'Abgleich fehlgeschlagen';setAcctSt('err')}
-function onUser(u){const was=Cloud.user&&Cloud.user.uid;Cloud.user=u||null;LS.set('qr.login',!!u);if(curView==='fragen'){qbTabs();if(QBTAB==='own')renderQB()}if(!u){Cloud.R=new Map();Cloud.last=0;Cloud.dirty.clear();Cloud.st=''}renderAcct();if(u&&u.uid!==was)cloudSync()}
+function onUser(u){const was=Cloud.user&&Cloud.user.uid;Cloud.user=u||null;LS.set('qr.login',!!u);if(u&&u.uid!==was)loadProfile(u);if(!u)Cloud.prof=null;if(curView==='fragen'){qbTabs();if(QBTAB==='own')renderQB()}if(!u){Cloud.R=new Map();Cloud.last=0;Cloud.dirty.clear();Cloud.st=''}renderAcct();if(u&&u.uid!==was)cloudSync()}
 async function signIn(){try{const auth=await fbInit();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await auth.signInWithPopup(p)}
   catch(e){const c=e&&e.code||'';console.warn(e);if(/popup-closed|cancelled-popup/.test(c))return;
     toast(c==='auth/popup-blocked'?'Das Anmeldefenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.':c==='auth/unauthorized-domain'?'Anmelden geht nur auf der offiziellen Quizraster-Seite.':c==='auth/network-request-failed'?'Keine Verbindung zu Google.':'Anmelden hat nicht geklappt.',5000)}}
@@ -1282,8 +1286,8 @@ async function signOut(){const ok=await ask({title:'Abmelden?',text:'Deine Quizz
   if(Cloud.dirty.size||Cloud.dels.size)await cloudPush().catch(()=>{});try{await firebase.auth().signOut()}catch(e){console.warn(e)}acctPop(false);toast('Abgemeldet')}
 function setAcctSt(s){Cloud.st=s;if(s!=='err')Cloud.err='';renderAcct()}
 function renderAcct(){const box=$('#acct');if(!box)return;box.hidden=!FBC;const u=Cloud.user;$('#acctIn').hidden=!!u;$('#acctMe').hidden=!u;
-  if(u){const n=u.displayName||u.email||'Konto';const av=$('#acctAv');if(u.photoURL&&/^https:\/\//.test(u.photoURL)){if(!av.querySelector('img')||av.dataset.src!==u.photoURL){av.dataset.src=u.photoURL;av.innerHTML='';const im=new Image();im.referrerPolicy='no-referrer';im.alt='';im.onerror=()=>{av.textContent=n.trim()[0].toUpperCase()};im.src=u.photoURL;av.appendChild(im)}}else av.textContent=n.trim()[0].toUpperCase();
-    $('#acctName').textContent=u.displayName||'Angemeldet';$('#acctMail').textContent=u.email||'';$('#acctMe').title=n;
+  if(u){const n=Cloud.prof&&Cloud.prof.n||u.displayName||u.email||'Konto';const av=$('#acctAv');if(u.photoURL&&/^https:\/\//.test(u.photoURL)){if(!av.querySelector('img')||av.dataset.src!==u.photoURL){av.dataset.src=u.photoURL;av.innerHTML='';const im=new Image();im.referrerPolicy='no-referrer';im.alt='';im.onerror=()=>{av.textContent=n.trim()[0].toUpperCase()};im.src=u.photoURL;av.appendChild(im)}}else av.textContent=n.trim()[0].toUpperCase();
+    $('#acctName').textContent=Cloud.prof&&Cloud.prof.n||u.displayName||'Angemeldet';$('#acctMail').textContent=u.email||'';$('#acctMe').title=n;
     $('#acctDot').className='acct-dot '+(Cloud.st||'');$('#acctSt').textContent=Cloud.st==='sync'?'Quizze werden abgeglichen …':Cloud.st==='err'?Cloud.err:Cloud.last?'Quizze sind auf allen Geräten aktuell.':'Noch nicht abgeglichen.'}
   const dn=$('#deckNote');if(dn){if(!FBC)dn.textContent='Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.';
     else if(u)dn.textContent='In deinem Google-Konto gespeichert ('+(u.email||u.displayName||'angemeldet')+') und auf jedem Gerät da, auf dem du angemeldet bist.';
@@ -1594,7 +1598,7 @@ function openReport(r){REP={src:clean(r.src,20)||'own',q:String(r.q||'').slice(0
 $('#rpSignIn').addEventListener('click',async()=>{await signIn();if(Cloud.user){$('#rpForm').hidden=false;$('#rpLogin').hidden=true}});
 $('#rpForm').addEventListener('submit',async e=>{e.preventDefault();if(!REP||!Cloud.user)return;const why=$('#rpWhy').value.trim().slice(0,1000);if(!why)return;
   $('#rpInfo').textContent='Wird gesendet …';
-  try{await FSAPI.report({uid:Cloud.user.uid,name:String(Cloud.user.displayName||'').slice(0,60),src:REP.src,q:REP.q,a:REP.a,why,fix:$('#rpFix').value.trim().slice(0,400),ctx:REP.ctx,at:Date.now()});closeModal('mRep');toast('Danke! Die Frage wurde gemeldet.')}
+  try{await FSAPI.report({uid:Cloud.user.uid,name:String(Cloud.prof&&Cloud.prof.n||Cloud.user.displayName||'').slice(0,60),src:REP.src,q:REP.q,a:REP.a,why,fix:$('#rpFix').value.trim().slice(0,400),ctx:REP.ctx,at:Date.now()});closeModal('mRep');toast('Danke! Die Frage wurde gemeldet.')}
   catch(err){console.warn(err);$('#rpInfo').textContent='Melden hat nicht geklappt.'}});
 async function renderReports(){const L=$('#qbList');$('#qbMore').hidden=true;L.innerHTML='<div class="empty">Lade Meldungen …</div>';
   try{QBREP=await FSAPI.reports()}catch(err){console.warn(err);L.innerHTML='<div class="empty">Meldungen konnten nicht geladen werden.</div>';return}
@@ -1657,6 +1661,17 @@ $('#nStep2').addEventListener('submit',async e=>{e.preventDefault();if(!NQ)retur
   if(g==='poker')d=normPoker({title:name,goal:+t.slice(1),pk:NQ.pk,qs:[]});else{d=makeQuiz(g,t);d.title=name;d.rules=NQ.rules;if(g==='list')d.pts=NQ.pts}
   closeModal('mNew');try{await IDB.put('boards',d);location.hash=(g==='board'?'edit-':'ledit-')+d.id}catch(err){storeErr(err)}});
 
+/* --- Profil (beim Anmelden) --- */
+let PFE='';
+function applyProfile(p){if(!p||!p.n)return;ME.prof.n=clean(p.n,24);if(p.emo)ME.prof.emo=clean(p.emo,8);LS.set('qr.profile',ME.prof);try{paintProfile()}catch{}renderAcct()}
+async function loadProfile(u){try{const p=await FSAPI.getProfile(u.uid);if(!Cloud.user||Cloud.user.uid!==u.uid)return;if(p&&p.n){Cloud.prof={n:clean(p.n,24),emo:clean(p.emo||'',8)};applyProfile(Cloud.prof)}else openProfile(true)}catch(e){console.warn('Profil',e)}}
+function openProfile(first){if(!Cloud.user)return;const g=(Cloud.user.displayName||'').split(' ')[0];$('#pfHead').textContent=first?'Profil erstellen':'Dein Profil';
+  $('#pfName').value=(Cloud.prof&&Cloud.prof.n)||ME.prof.n||g||'';PFE=(Cloud.prof&&Cloud.prof.emo)||ME.prof.emo||EMOJIS[0];
+  $('#pfEmo').innerHTML=EMOJIS.map(x=>`<button type="button" data-e="${x}" class="${x===PFE?'on':''}">${x}</button>`).join('');acctPop(false);openModal('mProf');setTimeout(()=>{$('#pfName').focus();$('#pfName').select()},40)}
+$('#pfEmo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;PFE=b.dataset.e;$$('#pfEmo button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#pfForm').addEventListener('submit',async e=>{e.preventDefault();if(!Cloud.user)return;const n=clean($('#pfName').value,24);if(!n)return;const p={n,emo:PFE||''};
+  try{await FSAPI.setProfile(Cloud.user.uid,p);Cloud.prof=p;applyProfile(p);closeModal('mProf');toast('Profil gespeichert')}catch(err){console.warn(err);toast('Speichern hat nicht geklappt.')}});
+$('#acctProf').addEventListener('click',()=>openProfile(false));
 /* ================= boot ================= */
 {const q=new URLSearchParams(location.search).get('join');if(q&&/^[A-Za-z0-9]{4}$/.test(q)&&!location.hash)location.hash='join-'+q.toUpperCase()}
 if(!window.indexedDB)toast('Dieser Browser kann nichts speichern (privater Modus?).',6000);
