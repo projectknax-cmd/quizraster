@@ -28,6 +28,7 @@
     <div class="step"><span>1</span>Spiel wählen</div>
     <div class="modes" id="games">
       <button class="mode on" data-game="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><span>Kategorien, Punktwerte, Daily Double und Finalrunde.</span></button>
+      <button class="mode" data-game="list"><span class="mi mi-list" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>50 Fragen</b><span>Eine Frage nach der anderen, wer zuerst buzzert, antwortet. Eigene Listen oder fertige Pakete.</span></button>
       <button class="mode" data-game="free"><span class="mi mi-buzz" aria-hidden="true"><i></i></span><b>Buzzer-Runde</b><span>Du stellst Fragen frei, wer zuerst buzzert, antwortet.</span></button>
       <div class="mode soon"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Schätzfragen</b><span>Wer am nächsten dran ist, gewinnt.</span><em>bald</em></div>
       <div class="mode soon"><span class="mi mi-poll" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Umfrage-Duell</b><span>Die häufigsten Antworten finden.</span><em>bald</em></div>
@@ -45,8 +46,9 @@
         <h2 id="crTitle">Raum öffnen</h2>
         <div class="row">
           <div><label for="crName">Name der Show</label><input id="crName" maxlength="40" placeholder="Spieleabend"></div>
-          <div id="crBoardWrap"><label for="crBoard">Board</label><select id="crBoard"></select></div>
+          <div id="crBoardWrap"><label for="crBoard" id="crBoardL">Board</label><select id="crBoard"></select></div>
         </div>
+        <p class="mut small note" id="crNote" hidden></p>
         <div class="row">
           <div style="flex:0 1 auto" id="crModeWrap"><label>Spielen als</label><div class="seg"><label><input type="radio" name="crMode" value="solo" checked>Jeder für sich</label><label><input type="radio" name="crMode" value="team">Teams</label></div></div>
           <div style="flex:1 1 220px" id="crRuleWrap"><label class="chk" style="margin-top:22px"><input type="checkbox" id="crRule" checked> Wer am Zug ist, antwortet zuerst</label></div>
@@ -68,9 +70,11 @@
 <!-- BOARDS -->
 <section id="v-boards" class="view" hidden>
   <div class="wrap">
-    <div class="sec" style="margin-top:40px"><div><h2>Boards</h2><p class="mut" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
-      <div class="btnrow"><button class="btn pri" id="bNew">Neues Board</button><button class="btn" id="bSample">Beispiel-Board</button><label class="btn" style="margin:0">Datei importieren<input type="file" id="bImport" accept=".json,application/json" hidden></label></div></div>
+    <div class="sec" style="margin-top:40px"><div><h2>Deine Boards und Fragenlisten</h2><p class="mut" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
+      <div class="btnrow"><button class="btn pri" id="bNew">Neues Board</button><button class="btn pri" id="bNewList">Neue Fragenliste</button><button class="btn" id="bSample">Beispiel-Board</button><label class="btn" style="margin:0">Datei importieren<input type="file" id="bImport" accept=".json,.txt,.csv,.tsv,application/json,text/plain,text/csv" hidden></label></div></div>
     <div class="list" id="boardList"></div>
+    <div class="sec"><div><h2>Fertige Pakete</h2><p class="mut" style="margin:6px 0 0">Zum direkt Spielen. Mit „Kopie bearbeiten“ machst du daraus deine eigene Version.</p></div></div>
+    <div class="list" id="packList"></div>
   </div>
 </section>
 
@@ -104,6 +108,34 @@
   </div>
 </section>
 
+<!-- LIST EDITOR -->
+<section id="v-ledit" class="view" hidden>
+  <div class="wrap">
+    <div class="etool">
+      <a class="btn sm" href="#boards">← Zurück</a>
+      <input class="ttl" id="lTitle" maxlength="100" aria-label="Titel der Fragenliste">
+      <span class="save" id="lSave"></span>
+      <button class="btn sm" id="lExport">Exportieren</button>
+      <button class="btn sm pri" id="lPlay">Damit spielen</button>
+    </div>
+    <div class="panel lhead">
+      <div class="g2">
+        <div><label for="lNote">Hinweis zur Liste (optional, z. B. Quelle)</label><textarea id="lNote" maxlength="600" placeholder="Wird beim Auswählen der Liste angezeigt."></textarea></div>
+        <div><label for="lPts">Punkte pro richtiger Antwort</label><input id="lPts" type="number" min="1" max="1000" value="1" style="max-width:140px">
+          <p class="mut small" id="lCount" style="margin:10px 0 0"></p></div>
+      </div>
+    </div>
+    <div class="lrows" id="lRows"></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" id="lAdd">+ Frage</button><button class="btn" id="lBulkBtn">Mehrere Fragen einfügen</button></div>
+    <div class="panel" id="lBulk" hidden style="margin-top:12px">
+      <h3>Mehrere Fragen einfügen</h3>
+      <p class="mut small" style="margin:0">Eine Frage pro Zeile, Frage und Antwort getrennt durch Tab, Semikolon oder einen senkrechten Strich. Geht auch als Blöcke mit „Frage:“ und „Antwort:“.</p>
+      <textarea id="lBulkIn" rows="8" placeholder="Wie heißt die Hauptstadt von Kanada?; Ottawa"></textarea>
+      <div class="btnrow"><button class="btn pri" id="lBulkGo">Übernehmen</button><button class="btn" id="lBulkNo">Abbrechen</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- HOST CONTROL -->
 <section id="v-host" class="view ctl" hidden>
   <div class="cbar">
@@ -114,6 +146,7 @@
     <button class="btn sm" id="hCopyJoin">Spieler-Link kopieren</button>
     <button class="btn sm" id="hCopyStage">Stream-Link kopieren</button>
     <button class="btn sm" id="hCam">Meine Kamera senden</button>
+    <button class="btn sm" id="hBuzzSet">Buzzer</button>
     <button class="btn sm" id="hSet">Einstellungen</button>
   </div>
   <div class="cmainwrap">
@@ -124,6 +157,13 @@
       <div id="hFree" class="freepanel" hidden>
         <div class="fp-top"><span class="lbl">Buzzer-Runde</span><span class="mut small">Stell deine Frage, dann Buzzer freigeben.</span></div>
         <div class="fp-row"><label for="hFreeVal" style="margin:0">Punkte</label><input id="hFreeVal" type="number" value="100" step="50" style="width:120px"><input id="hFreeQ" placeholder="Frage (optional, erscheint im Stream)" maxlength="200"><button class="btn pri" id="hFreeGo">Buzzer freigeben</button></div>
+      </div>
+      <div id="hList" class="freepanel listpanel" hidden>
+        <div class="fp-top"><span class="lbl" id="hlNum"></span><span class="mut small" id="hlLeft"></span><span class="sp"></span><button class="btn sm" id="hlPrev" aria-label="Vorherige Frage">←</button><button class="btn sm" id="hlNext" aria-label="Nächste Frage">→</button></div>
+        <p class="hlq" id="hlQ"></p>
+        <div class="secret"><span class="mut small">Lösung (nur du siehst das)</span><b id="hlA"></b></div>
+        <p class="mut small note" id="hlNote" hidden></p>
+        <div class="fp-row"><label for="hlPts" style="margin:0">Punkte</label><input id="hlPts" type="number" min="1" step="1" style="width:110px"><span class="sp"></span><button class="btn pri" id="hlGo">Frage stellen</button></div>
       </div>
       <div class="cfoot"><button class="btn sm" id="hUndo">Rückgängig</button><button class="btn sm" id="hFinal">Finale</button><button class="btn sm" id="hEndBtn">Endstand</button><span class="sp"></span><span class="mut small" id="hHint"></span></div>
     </div>
@@ -161,6 +201,7 @@
       <span class="sp"></span>
       <button class="btn sm" id="pCopyJoin">Spieler-Link kopieren</button>
       <button class="btn sm" id="pCopyStage">Stream-Link kopieren</button>
+      <button class="btn sm" id="pBuzzSet">Buzzer</button>
       <button class="btn sm" id="pSet">Einstellungen</button>
       <button class="btn sm" id="pFinBtn">Finale</button>
       <button class="btn sm" id="pEndBtn">Beenden</button>
@@ -181,13 +222,13 @@
         <div class="board pboard" id="pBoard" hidden></div>
         <div class="pclue" id="pClue" hidden>
           <div class="ptm"><i id="pTm"></i></div>
-          <small id="pCat"></small><p id="pTxt"></p><img id="pImg" alt="Bild zur Frage" hidden>
+          <small id="pCat"></small><p id="pTxt"></p><p class="phid" id="pHid" hidden>Frage ausgeblendet</p><img id="pImg" alt="Bild zur Frage" hidden>
           <form class="pform" id="pDDF" hidden><label for="pDDIn">Einsatz: <span id="pDDMax"></span></label><div class="prow"><input id="pDDIn" type="number" inputmode="numeric" min="5"><button class="btn pri" type="submit">Setzen</button></div></form>
           <form class="pform" id="pAnsF" hidden><label for="pAnsIn">Deine Antwort</label><div class="prow"><input id="pAnsIn" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri" type="submit">Antworten</button></div><button type="button" class="btn sm" id="pPass">Passen</button></form>
           <div class="pa" id="pAns" hidden></div>
           <div class="patt" id="pAtt"></div>
-          <button class="btn pri" id="pNext" hidden>Weiter</button>
         </div>
+        <button class="btn pri pnext" id="pNext" hidden>Weiter</button>
         <button class="buzzer" id="pBuzz" disabled>Buzz</button>
         <div class="pfin panel" id="pFin" hidden></div>
        </div>
@@ -316,14 +357,27 @@
     <div class="shd"><h3>Einstellungen</h3><button class="x" data-close aria-label="Schließen">×</button></div>
     <div><label for="sTimer" id="sTimerL">Antwortzeit</label><select id="sTimer"><option value="0">Kein Timer</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option></select></div>
     <label class="chk"><input type="checkbox" id="sRule"> Wer am Zug ist, antwortet zuerst</label>
-    <div id="wATime" hidden><label for="sATime">Zeit zum Antworten</label><select id="sATime"><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option></select></div>
-    <label class="chk" id="wAuto"><input type="checkbox" id="sAuto"> Buzzer sofort freigeben, wenn ein Feld aufgeht</label>
+        <label class="chk" id="wAuto"><input type="checkbox" id="sAuto"> Buzzer sofort freigeben, wenn ein Feld aufgeht</label>
     <label class="chk"><input type="checkbox" id="sNeg"> Punktabzug bei falscher Antwort</label>
     <label class="chk" id="wPhone"><input type="checkbox" id="sPhone"> Fragen auch auf den Geräten der Spieler zeigen</label>
     <label class="chk"><input type="checkbox" id="sSound"> Sounds in der Stream-Ausgabe</label>
     <div id="wHostName"><label for="sHostName">Dein Name im Stream</label><input id="sHostName" maxlength="24"></div>
     <p class="mut small" style="margin:0" id="sKeys">Tasten: Leertaste aufdecken · B Buzzer · A für alle freigeben · R richtig · F falsch · Esc zurück. Namen anklicken = am Zug.</p>
     <div class="sft" style="justify-content:flex-start"><button class="btn sm" id="sReload">Board neu laden</button><button class="btn sm" id="sResetUsed">Felder zurücksetzen</button><button class="btn sm danger" id="sReset">Neues Spiel</button></div>
+  </div>
+</div>
+<div class="modal" id="mBuzz" hidden>
+  <div class="sheet sm">
+    <div class="shd"><h3>Buzzer</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div><label for="bzSnd">Sound</label>
+      <div class="prow"><select id="bzSnd"><option value="klassik">Klassisch</option><option value="glocke">Glocke</option><option value="hupe">Hupe</option><option value="pling">Pling</option><option value="arcade">Arcade</option><option value="eigen">Eigener Sound</option></select><button type="button" class="btn" id="bzPlay">Anhören</button></div>
+      <div class="btnrow" style="margin-top:8px"><label class="btn sm" style="margin:0">Eigenen Sound hochladen<input type="file" id="bzFile" accept="audio/*" hidden></label><span class="mut small" id="bzFileInfo"></span></div>
+    </div>
+    <div><label for="bzTime">Zeit zum Antworten nach dem Buzzern: <b id="bzTimeL"></b></label><input type="range" id="bzTime" min="0" max="60" step="1"></div>
+    <label class="chk"><input type="checkbox" id="bzHideB"> Frage für den ausblenden, der gebuzzert hat</label>
+    <label class="chk"><input type="checkbox" id="bzHideA"> Frage nach dem Buzzern für alle Teilnehmer ausblenden</label>
+    <p class="mut small" style="margin:0">Ausblenden betrifft die Geräte der Teilnehmer. In der Stream-Ausgabe bleibt die Frage für die Zuschauer stehen.</p>
+    <div class="sft"><button class="btn pri" data-close>Fertig</button></div>
   </div>
 </div>
 <div class="modal" id="mHostCam" hidden>
@@ -342,6 +396,7 @@
 <script src="config.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
+<script src="packs.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
