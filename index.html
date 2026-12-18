@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 23'%3E%3Crect width='23' height='23' rx='5' fill='%23001316'/%3E%3Cg fill='%23004f59'%3E%3Crect x='3' y='3' width='5' height='5'/%3E%3Crect x='9' y='3' width='5' height='5'/%3E%3Crect x='15' y='3' width='5' height='5'/%3E%3Crect x='3' y='9' width='5' height='5'/%3E%3Crect x='15' y='9' width='5' height='5'/%3E%3Crect x='3' y='15' width='5' height='5'/%3E%3Crect x='9' y='15' width='5' height='5'/%3E%3Crect x='15' y='15' width='5' height='5'/%3E%3C/g%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f97770'/%3E%3C/svg%3E">
 <link rel="preload" href="inter-tight-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-tight-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1797608208">
+<link rel="stylesheet" href="style.css?v=1797608744">
 </head>
 <body>
 <header class="top">
@@ -31,20 +31,20 @@
 <section id="v-home" class="view" hidden>
   <div class="wrap hub">
     <div class="hubhead">
-      <h1>Gameshows für deinen Stream.</h1>
-      <p class="mut">Hier kannst du diese Quizze selbst erstellen, mit eigenen Fragen oder mit fertigen Fragen von Quizraster. Gespielt wird im Browser, die Stream-Ausgabe für OBS ist immer dabei.</p>
+      <h1>Gameshows für jeden.<span class="h1plus">+ OBS/Twitch-Anbindung</span></h1>
+      <p class="mut">Quizze selbst erstellen und mit Freunden spielen, direkt im Browser. Die Stream-Ausgabe für OBS ist immer dabei.</p>
     </div>
     <div class="sec" style="margin-top:8px"><h2>Diese Quizze kannst du erstellen</h2><a class="btn pri" href="#boards">Quiz erstellen</a></div>
     <div class="ovw">
-      <div class="ovc"><span class="mi mi-list" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Buzzer-Quiz</b><p>Eine Frage nach der anderen. Wer zuerst buzzert, antwortet. Punkteregeln frei einstellbar.</p></div>
-      <div class="ovc"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><p>Im Jeopardy-Stil: Kategorien und Punktwerte, dazu Bild-, Audio-, Video-, Mal- und Smoothie-Fragen, Daily Double und Finale.</p></div>
-      <div class="ovc"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Quizpoker</b><p>Schätzfragen mit zwei Tipps. Alle schätzen verdeckt, dann wird gesetzt wie beim Poker. Wer am nächsten dran ist, gewinnt den Pot.</p></div>
+      <div class="ovc"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9l4 4M39 9l-4 4M24 4v6" stroke="var(--mut)" stroke-width="3" stroke-linecap="round"/><path d="M11 31a13 13 0 0 1 26 0z" fill="var(--acc)"/><rect x="6" y="31" width="36" height="9" rx="3" fill="var(--tileHi)"/></svg><b>Buzzer-Quiz</b><p>Eine Frage nach der anderen. Jeder kann buzzern.</p></div>
+      <div class="ovc"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Jeopardy</b><p>Klassisches Jeopardy oder mit Bild-, Audio-, Video-, Mal- und Smoothie-Fragen.</p></div>
+      <div class="ovc"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="var(--acc)"/><g fill="var(--bg)"><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(0 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(60 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(120 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(180 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(240 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(300 24 24)"/></g><circle cx="24" cy="24" r="11" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-dasharray="3.5 3"/></svg><b>Quizpoker</b><p>Schätzfragen mit zwei Tipps. Alle schätzen verdeckt, dann wird gesetzt wie beim Poker. Wer am nächsten dran ist, gewinnt den Pot.</p></div>
     </div>
-    <p class="mut" style="margin:12px 0 0">Mit eigenen Fragen oder mit fertigen Fragen von Quizraster.</p>
+    <p class="ovnote">Mit eigenen Fragen oder mit fertigen Fragen von Quizraster.</p>
     <div class="sec"><h2>Fertige Formate</h2></div>
     <div class="ovw two">
-      <div class="ovc fmt"><span class="ftag">Format</span><b>50 Fragen nach PietSmiet-Art</b><p>Der Moderator liest vor, wer zuerst buzzert, antwortet. Richtig gibt so viele Punkte, wie Leute mitspielen, falsch gibt jedem anderen einen Punkt. Mit 50 zufälligen Fragen von Quizraster oder deinen eigenen.</p><p class="mut small" style="margin:0">Inoffiziell, keine Verbindung zu PietSmiet.</p><div class="acts"><button class="btn pri" data-fmt="ps-play">Spielen</button><button class="btn" data-fmt="ps-new">Als eigenes Quiz anlegen</button></div></div>
-      <div class="ovc fmt"><span class="ftag">Fragen-Paket</span><b>Schmobin – Trivia</b><p>Rund 2.500 Trivia-Fragen aus 90 Quiz-Videos von Schmobin. Als Zufallsmix mit 50 Fragen oder Folge für Folge.</p><p class="mut small" style="margin:0">Aus den automatischen YouTube-Transkripten herausgearbeitet. Inoffiziell, keine Verbindung zu Schmobin.</p><div class="acts"><button class="btn pri" data-fmt="sm-play">Zufallsmix spielen</button><button class="btn" data-fmt="sm-ep">Folge auswählen</button></div></div>
+      <div class="ovc fmt"><span class="ftag">Format</span><b>50 Fragen nach PietSmiet-Art</b><p>50 zufällige Fragen aus vielen Folgen von „50 Fragen zu …“. Der Moderator liest vor, wer zuerst buzzert, antwortet. Richtig gibt so viele Punkte, wie Leute mitspielen, falsch gibt jedem anderen einen Punkt.</p><p class="mut small" style="margin:0">Aus den automatischen YouTube-Transkripten herausgearbeitet, nicht vollständig. Inoffiziell, keine Verbindung zu PietSmiet.</p><div class="acts"><button class="btn pri" data-fmt="ps-play">Spielen</button></div></div>
+      <div class="ovc fmt"><span class="ftag">Zum Üben</span><b>Schmobin – Trivia</b><p>50 zufällige Trivia-Fragen aus rund 90 Quiz-Videos von Schmobin. Allein üben oder zusammen spielen.</p><p class="mut small" style="margin:0">Aus den automatischen YouTube-Transkripten herausgearbeitet. Inoffiziell, keine Verbindung zu Schmobin.</p><div class="acts"><button class="btn pri" data-fmt="sm-play">Spielen</button></div></div>
     </div>
     <div class="fanote">
       <b>Ein Fanprojekt</b>
@@ -82,9 +82,9 @@
     <div class="hubhead" style="padding-bottom:8px"><h1 style="font-size:clamp(30px,4vw,44px)">Spiel starten</h1></div>
     <div class="step"><span>1</span>Spiel wählen</div>
     <div class="modes" id="games">
-      <button class="mode on" data-game="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><span>Im Jeopardy-Stil: Kategorien, Punktwerte, Daily Double und Finalrunde.</span></button>
-      <button class="mode" data-game="list"><span class="mi mi-list" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Buzzer-Quiz</b><span>Eine Frage nach der anderen, wer zuerst buzzert, antwortet. Eigene Quizze oder fertige Pakete.</span></button>
-      <button class="mode" data-game="poker"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Quizpoker</b><span>Schätzfragen mit zwei Tipps, Chips und Blinds. Wer am nächsten dran ist, gewinnt den Pot.</span></button>
+      <button class="mode on" data-game="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Jeopardy</b><span>Klassisch oder mit Bild-, Audio-, Video-, Mal- und Smoothie-Fragen. Daily Double und Finale.</span></button>
+      <button class="mode" data-game="list"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9l4 4M39 9l-4 4M24 4v6" stroke="var(--mut)" stroke-width="3" stroke-linecap="round"/><path d="M11 31a13 13 0 0 1 26 0z" fill="var(--acc)"/><rect x="6" y="31" width="36" height="9" rx="3" fill="var(--tileHi)"/></svg><b>Buzzer-Quiz</b><span>Eine Frage nach der anderen, wer zuerst buzzert, antwortet. Eigene Quizze oder fertige Pakete.</span></button>
+      <button class="mode" data-game="poker"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="var(--acc)"/><g fill="var(--bg)"><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(0 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(60 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(120 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(180 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(240 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(300 24 24)"/></g><circle cx="24" cy="24" r="11" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-dasharray="3.5 3"/></svg><b>Quizpoker</b><span>Schätzfragen mit zwei Tipps, Chips und Blinds. Wer am nächsten dran ist, gewinnt den Pot.</span></button>
       <div class="mode soon"><span class="mi mi-poll" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Umfrage-Duell</b><span>Die häufigsten Antworten finden.</span><em>bald</em></div>
     </div>
     <div id="ctlWrap">
@@ -358,7 +358,7 @@
   <div class="step"><span>1</span>Was willst du erstellen?</div>
   <div class="panel kiform">
     <div class="row">
-      <div style="flex:0 1 auto"><label>Spiel</label><div class="seg"><label><input type="radio" name="kiGame" value="list" checked>Buzzer-Quiz</label><label><input type="radio" name="kiGame" value="board">Quiz-Board</label><label><input type="radio" name="kiGame" value="poker">Quizpoker</label></div></div>
+      <div style="flex:0 1 auto"><label>Spiel</label><div class="seg"><label><input type="radio" name="kiGame" value="list" checked>Buzzer-Quiz</label><label><input type="radio" name="kiGame" value="board">Jeopardy</label><label><input type="radio" name="kiGame" value="poker">Quizpoker</label></div></div>
       <div style="flex:2 1 260px"><label for="kiTopic">Thema</label><input id="kiTopic" maxlength="120" placeholder="z. B. Dark Souls, 90er-Musik, Allgemeinwissen"></div>
     </div>
     <div class="row">
@@ -378,8 +378,8 @@
   <details class="kifmt"><summary>Ohne KI: Format und Vorlagen</summary>
     <p>Eine CSV-Datei, also eine Tabelle, die man in Excel, Numbers oder Google Tabellen als CSV speichern kann. Trennzeichen Semikolon, Komma oder Tab.</p>
     <p><b>50 Fragen:</b> Spalten <code>Frage;Antwort;Hinweis</code>. Der Hinweis ist optional und nur für den Moderator sichtbar.</p>
-    <p><b>Quiz-Board:</b> Spalten <code>Kategorie;Punkte;Frage;Antwort</code>. Eine Finalfrage bekommt als Kategorie <code>FINALE: Name</code> und als Punkte 0.</p>
-    <div class="btnrow"><button class="btn sm" id="kiTplL">Vorlage 50 Fragen</button><button class="btn sm" id="kiTplB">Vorlage Quiz-Board</button></div>
+    <p><b>Jeopardy:</b> Spalten <code>Kategorie;Punkte;Frage;Antwort</code>. Eine Finalfrage bekommt als Kategorie <code>FINALE: Name</code> und als Punkte 0.</p>
+    <div class="btnrow"><button class="btn sm" id="kiTplL">Vorlage Buzzer-Quiz</button><button class="btn sm" id="kiTplB">Vorlage Jeopardy</button></div>
   </details>
 </div></section>
 
@@ -519,9 +519,9 @@
     <div id="nStep1">
       <p class="mut" style="margin:0 0 12px">Was für ein Quiz möchtest du machen?</p>
       <div class="ntypes" id="nGame">
-        <button class="mode" data-g="list"><span class="mi mi-list" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Buzzer-Quiz</b><span>Eine Frage nach der anderen. Wer zuerst buzzert, antwortet.</span></button>
-        <button class="mode" data-g="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><span>Im Jeopardy-Stil: Kategorien, Punktwerte, Daily Double, Finale.</span></button>
-        <button class="mode" data-g="poker"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Quizpoker</b><span>Schätzfragen mit zwei Tipps, Chips und Blinds.</span></button>
+        <button class="mode" data-g="list"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9l4 4M39 9l-4 4M24 4v6" stroke="var(--mut)" stroke-width="3" stroke-linecap="round"/><path d="M11 31a13 13 0 0 1 26 0z" fill="var(--acc)"/><rect x="6" y="31" width="36" height="9" rx="3" fill="var(--tileHi)"/></svg><b>Buzzer-Quiz</b><span>Eine Frage nach der anderen. Jeder kann buzzern.</span></button>
+        <button class="mode" data-g="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Jeopardy</b><span>Klassisch oder mit Bild-, Audio-, Video-, Mal- und Smoothie-Fragen.</span></button>
+        <button class="mode" data-g="poker"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="var(--acc)"/><g fill="var(--bg)"><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(0 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(60 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(120 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(180 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(240 24 24)"/><rect x="21" y="4" width="6" height="7" rx="1.5" transform="rotate(300 24 24)"/></g><circle cx="24" cy="24" r="11" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-dasharray="3.5 3"/></svg><b>Quizpoker</b><span>Schätzfragen mit zwei Tipps, Chips und Blinds.</span></button>
       </div>
     </div>
     <form id="nStep2" hidden>
@@ -569,10 +569,10 @@
 <input type="file" id="fileIn" accept="image/*" hidden>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js?v=1797608208"></script>
+<script src="config.js?v=1797608744"></script>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="packs.js?v=1797608208"></script>
-<script src="app.js?v=1797608208"></script>
+<script src="packs.js?v=1797608744"></script>
+<script src="app.js?v=1797608744"></script>
 </body>
 </html>

@@ -637,3 +637,11 @@ input.bad{border-color:var(--acc)}
 .jtips h2{font-size:20px;margin:0 0 10px}.jtips ul{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--mut)}.jtips li b{color:var(--ink)}
 .fanote{margin:48px 0 0;padding:20px 0 0;border-top:1px solid var(--line);max-width:760px}
 .fanote b{font-size:14px}.fanote p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+
+.ico{width:44px;height:44px;display:block}
+.mode .ico{width:40px;height:40px}
+.ovnote{margin:18px 0 0;font-size:20px;font-weight:600;color:var(--ink)}
+
+.h1plus{display:block;color:var(--acc);font-size:.62em;letter-spacing:-.01em;margin-top:6px}
+
+.ovc .ico{width:56px;height:56px}

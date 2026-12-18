@@ -147,7 +147,7 @@ async function listBoards(){try{return(await IDB.all('boards')).filter(b=>b&&b.k
 const PACKS=Array.isArray(window.QR_PACKS)?window.QR_PACKS:[];const PACKD=new Map();
 async function loadPack(id){const p=PACKS.find(x=>x.id===id);if(!p)return null;if(PACKD.has(id))return PACKD.get(id);const pr=fetch(p.file).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{PACKD.delete(id);throw e});PACKD.set(id,pr);return pr}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-async function poolQs(){const out=[];for(const P of PACKS.filter(p=>(p.game||'list')==='list')){const D=await loadPack(P.id).catch(()=>null);if(!D)continue;for(const e of D.eps)for(const q of e.qs)if(q[0]&&q[1])out.push({q:q[0],a:q[1],h:q[2]||'',src:P})}return out}
+async function poolQs(){const out=[];for(const P of PACKS.filter(p=>(p.game||'list')==='list'&&p.pool!==false)){const D=await loadPack(P.id).catch(()=>null);if(!D)continue;for(const e of D.eps)for(const q of e.qs)if(q[0]&&q[1])out.push({q:q[0],a:q[1],h:q[2]||'',src:P})}return out}
 const qKey=v=>String(v||'').toLowerCase().replace(/\s+/g,' ').trim();
 async function fillList(L,n){const have=new Set(L.qs.map(x=>qKey(x.q)));const pool=shuffle((await poolQs()).filter(x=>!have.has(qKey(x.q))));const add=pool.slice(0,Math.max(0,n));
   L.qs=L.qs.filter(q=>q.q||q.a||q.qi).concat(add.map(x=>({q:x.q,a:x.a,h:x.h,qi:'',ai:''})));if(add.length&&!L.note){const src=[...new Set(add.map(x=>x.src))];L.note=src.map(P=>P.note||P.title).join(' ')}return add.length}
@@ -157,9 +157,9 @@ async function fillBoard(Bd){const sets=[Bd.cats].concat(Bd.rounds===2&&Bd.cats2
   if(!Bd.nofin&&!Bd.fin.q){const x=next();if(x){Bd.fin.cat=Bd.fin.cat||'Allgemeinwissen';Bd.fin.q=x.q;Bd.fin.a=x.a;n++}}return n}
 function makeQuiz(g,tid){if(g==='list'){const t=TPL.list.find(x=>x.id===tid)||TPL.list[1];return normList({title:'Neues Quiz – '+t.goal+' Fragen',goal:t.goal,qs:[{q:'',a:''}]})}
   let b;if(tid==='b4'){b=newBoard(4,4,100);b.nofin=true}else if(tid==='b2'){b=newBoard(6,5,100);b.rounds=2;b.cats2=Array.from({length:6},(_,i)=>({name:'Kategorie '+(i+1),t:'classic',clues:Array.from({length:5},(_,r)=>blankClue((r+1)*200))}))}else b=newBoard(5,5,100);
-  b.title='Neues Quiz-Board';return normBoard(b)}
+  b.title='Neues Jeopardy';return normBoard(b)}
 async function packList(ref){/* ref: pk:<pack>:<ep|mix> */const m=/^pk:([\w-]+):(\d+|mix)$/.exec(ref||'');if(!m)return null;const P=PACKS.find(x=>x.id===m[1]);const D=await loadPack(m[1]);if(!P||!D)return null;
-  if(m[2]==='mix'){const all=D.eps.flatMap(e=>e.qs.map(q=>({q:q[0],a:q[1],h:[q[2],e.t].filter(Boolean).join(' · ')})));return normList({id:'pk'+uid(8),title:P.title+' – Zufallsmix',note:P.note,qs:shuffle(all).slice(0,50)})}
+  if(m[2]==='mix'){const all=D.eps.flatMap(e=>e.qs.map(q=>({q:q[0],a:q[1],h:[q[2],e.t].filter(Boolean).join(' · ')})));return normList({id:'pk'+uid(8),title:P.title,note:P.note,qs:shuffle(all).slice(0,50)})}
   const e=D.eps[+m[2]];if(!e)return null;return normList({id:'pk'+uid(8),title:e.t,note:P.note,yt:e.yt,qs:e.qs.map(q=>({q:q[0],a:q[1],h:q[2]||''}))})}
 async function ensureSample(){if(LS.get('qr.seeded',false))return;try{const all=await IDB.all('boards');if(!all.length){const sb=sampleBoard();LS.set('qr.sampleId',sb.id);await IDB.put('boards',sb)}LS.set('qr.seeded',true)}catch{}}
 
@@ -232,7 +232,7 @@ function deckFromText(txt,title){txt=String(txt||'');const cb=/```[^\n]*\n([\s\S
     const cl=C.map(([name,l])=>{l.sort((x,y)=>x.v-y.v);return{name:name||'Kategorie',clues:Array.from({length:R},(_,r)=>{const x=l[r];return x?{v:x.v||(r+1)*100,q:x.q,a:x.a}:{v:(r+1)*100,q:'',a:''}})}});
     return normBoard({title:title||'Neues Board',cats:cl,fin:fin||{}})}
   const qs=rows.map(r=>({q:r[iq]||'',a:r[ia]||'',h:ih>=0?r[ih]||'':''})).filter(x=>x.q);return qs.length?normList({title:title||'Neue Fragenliste',qs}):null}
-async function saveDeck(d){d.id=uid(10);d.createdAt=d.updatedAt=Date.now();try{await bankSync(d);await IDB.put('boards',d);toast(d.kind==='board'||!d.kind?'Quiz-Board übernommen':d.qs.length+' Fragen übernommen');location.hash=(d.kind==='list'||d.kind==='poker'?'ledit-':'edit-')+d.id}catch(e){storeErr(e)}}
+async function saveDeck(d){d.id=uid(10);d.createdAt=d.updatedAt=Date.now();try{await bankSync(d);await IDB.put('boards',d);toast(d.kind==='board'||!d.kind?'Jeopardy übernommen':d.qs.length+' Fragen übernommen');location.hash=(d.kind==='list'||d.kind==='poker'?'ledit-':'edit-')+d.id}catch(e){storeErr(e)}}
 const kiGame=()=>($('input[name=kiGame]:checked')||{}).value||'list';
 let KIT=null;
 function kiPrompt(){const g=kiGame(),t=clean($('#kiTopic').value,120)||'Allgemeinwissen',d=$('#kiD').value,dd=d==='gemischt'?'gemischt, von leicht bis schwer':d;
@@ -253,7 +253,7 @@ Regeln:
 
 Gib das Ergebnis ausschließlich als CSV in einem einzigen Codeblock aus, mit Semikolon als Trennzeichen und genau dieser Kopfzeile:
 Frage;Antwort;Einheit;Tipp 1;Tipp 2`
-  if(g==='board'){const c=$('#kiC').value;return`Erstelle ein Quiz-Board im Jeopardy-Stil auf Deutsch zum Thema „${t}“ mit ${c} Kategorien und je 5 Fragen. Die Punkte sind 100, 200, 300, 400 und 500, die Fragen werden mit den Punkten schwerer. Schwierigkeit insgesamt: ${dd}. Dazu kommt eine Finalfrage.
+  if(g==='board'){const c=$('#kiC').value;return`Erstelle ein Jeopardy-Quiz auf Deutsch zum Thema „${t}“ mit ${c} Kategorien und je 5 Fragen. Die Punkte sind 100, 200, 300, 400 und 500, die Fragen werden mit den Punkten schwerer. Schwierigkeit insgesamt: ${dd}. Dazu kommt eine Finalfrage.
 
 ${rules}
 
@@ -476,13 +476,11 @@ $('#joinedList').addEventListener('click',e=>{const b=e.target.closest('[data-fo
 async function enterStart(){showView('start');syncHub();const tok=viewTok;await ensureSample();BOARDS=await listBoards();if(tok!==viewTok)return;syncHub();if(LS.get('qr.focusSel',false)){LS.set('qr.focusSel',false);setTimeout(()=>{const s=$('#crBoard');s.scrollIntoView({block:'center'});s.focus()},60)}}
 $('#v-home').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   const f=b.dataset.fmt;if(!f)return;
-  if(f==='ps-play'){GAME='list';CTL='mod';LS.set('qr.ctl','mod');LS.set('qr.listRef','pk:schmobin:mix');location.hash='start'}
-  else if(f==='sm-play'){GAME='list';LS.set('qr.listRef','pk:schmobin:mix');location.hash='start'}
-  else if(f==='sm-ep'){GAME='list';LS.set('qr.focusSel',true);location.hash='start'}
-  else if(f==='ps-new'){b.disabled=true;try{const d=makeQuiz('list','l50');d.title='50 Fragen';const n=await fillList(d,50);await bankSync(d,'sys');await IDB.put('boards',d);toast(n+' Fragen von Quizraster eingefügt');location.hash='ledit-'+d.id}catch(err){console.warn(err);toast('Fragen konnten nicht geladen werden.')}finally{b.disabled=false}}});
+  if(f==='ps-play'){GAME='list';CTL='mod';LS.set('qr.ctl','mod');LS.set('qr.listRef','pk:pietsmiet:mix');location.hash='start'}
+  else if(f==='sm-play'){GAME='list';CTL='alone';LS.set('qr.ctl','alone');LS.set('qr.listRef','pk:schmobin:mix');location.hash='start'}});
 function fillCrBoard(){const sel=$('#crBoard');if(GAME==='poker'){const own=BOARDS.filter(b=>b.kind==='poker');let h=own.length?`<optgroup label="Deine Quizze">${own.map(b=>`<option value="own:${esc(b.id)}">${esc(b.title)} (${b.qs.filter(pkOk).length})</option>`).join('')}</optgroup>`:'';for(const p of PACKS.filter(p=>p.game==='poker'))h+=`<optgroup label="Von Quizraster"><option value="pk:${esc(p.id)}">${esc(p.title)} (zufällige Reihenfolge)</option></optgroup>`;if(sel._g!=='poker'||sel._h!==h){sel.innerHTML=h;sel._h=h;sel._g='poker'}const want=LS.get('qr.pkRef','');if(want&&sel.querySelector(`option[value="${CSS.escape(want)}"]`))sel.value=want}
   else if(GAME==='list'){const own=BOARDS.filter(b=>b.kind==='list');let h=own.length?`<optgroup label="Deine Quizze">${own.map(b=>`<option value="own:${esc(b.id)}">${esc(b.title)} (${b.qs.length})</option>`).join('')}</optgroup>`:'';
-    for(const p of PACKS.filter(p=>(p.game||'list')==='list'))h+=`<optgroup label="${esc(p.title)}"><option value="pk:${esc(p.id)}:mix">Zufallsmix: 50 Fragen aus allen ${esc(p.unit||'Folgen')}</option>${(p.eps||[]).map((e,i)=>`<option value="pk:${esc(p.id)}:${i}">${esc(e[0])} (${e[1]})</option>`).join('')}</optgroup>`;
+    for(const p of PACKS.filter(p=>(p.game||'list')==='list'))h+=`<optgroup label="Von Quizraster"><option value="pk:${esc(p.id)}:mix">${esc(p.title)}: 50 zufällige Fragen</option></optgroup>`;
     if(!h)h='<option value="">Erst unter „Quizze“ ein Quiz anlegen</option>';if(sel._g!=='list'||sel._h!==h){sel.innerHTML=h;sel._h=h;sel._g='list'}const want=LS.get('qr.listRef','');if(want&&sel.querySelector(`option[value="${CSS.escape(want)}"]`))sel.value=want}
   else{const bs=BOARDS.filter(b=>b.kind!=='list'&&b.kind!=='poker');const h=bs.length?bs.map(b=>`<option value="${esc(b.id)}">${esc(b.title)} (${b.cats.length}×${rowsOf(b)})</option>`).join(''):'<option value="">Beispiel-Board</option>';if(sel._g!=='board'||sel._h!==h){sel.innerHTML=h;sel._h=h;sel._g='board'}}
   crNote()}
@@ -1489,7 +1487,7 @@ function patchSPkSlot(el,st,id){const h=st.pk&&st.pk.h,cam=el.querySelector('.ca
 /* ================= Fragen (eigener Fragen-Speicher) ================= */
 // Ein Dokument "QBANK" im boards-Store, damit es wie die Quizze mit dem Google-Konto abgeglichen wird.
 // Quiz-Fragen tragen bid = Id im Fragen-Speicher. Ändert man eine Frage im Reiter „Fragen“, wird sie in allen Quizzen mit dieser bid nachgezogen.
-const QT={list:'Buzzer-Quiz',board:'Quiz-Board',poker:'Quizpoker'};
+const QT={list:'Buzzer-Quiz',board:'Jeopardy',poker:'Quizpoker'};
 const kindOf=d=>d&&d.kind==='list'?'list':d&&d.kind==='poker'?'poker':'board';
 function normBank(b){b=b&&typeof b==='object'?b:{};const s=(v,n=1000)=>typeof v==='string'?v.slice(0,n):(v==null?'':String(v).slice(0,n));const seen=new Set();
   const qs=(Array.isArray(b.qs)?b.qs:[]).slice(0,20000).map(x=>{x=x&&typeof x==='object'?x:{};let id=validId(x.id)?x.id:uid(10);if(seen.has(id))id=uid(10);seen.add(id);const t=Array.isArray(x.t)?x.t:[];
@@ -1578,7 +1576,7 @@ function pkSetHTML(P){const o=(v,L,f)=>L.map(x=>`<option value="${x}"${+v===x?' 
   <p class="mut small pksum" style="margin:8px 0 0">${esc(pkSum(P))}</p>`}
 function pkSum(P){let h=1,f=1;if(P.inc>0){while(P.bb*f<P.chips/4&&h<60){h++;f*=1+P.inc/100}}return P.inc>0?`Ab etwa Runde ${h} ist der Big Blind ein Viertel der Startchips – realistisch sind also rund ${Math.max(6,Math.round(h*.8))} bis ${Math.round(h*1.3)+2} Runden.`:'Ohne steigende Blinds kann ein Spiel sehr lange dauern.'}
 function bindPkSet(box,get,set){box.innerHTML=pkSetHTML(get());if(box._b)return;box._b=1;const up=e=>{const el=e.target.closest('[data-k]');if(!el)return;const P=Object.assign({},get(),{[el.dataset.k]:el.value});const N=normPkSet(P);set(N);const s=box.querySelector('.pksum');if(s)s.textContent=pkSum(N)};box.addEventListener('input',up);box.addEventListener('change',up)}
-function nShow(step){$('#nStep1').hidden=step!==1;$('#nStep2').hidden=step!==2;$('#nHead').textContent=step===1?'Neues Quiz':'Neues '+QT[NQ.g]}
+function nShow(step){$('#nStep1').hidden=step!==1;$('#nStep2').hidden=step!==2;$('#nHead').textContent=step===1?'Neues Quiz':QT[NQ.g]+' erstellen'}
 $('#bNewDeck').addEventListener('click',()=>{NQ={g:'list',rules:null,pk:normPkSet(null),pts:1};nShow(1);openModal('mNew')});
 $('#nGame').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;NQ={g,rules:normRules(null,g==='board'?'board':'list'),pk:normPkSet(null),pts:1};
   $('#nName').value='';const T=g==='list'?[['l20','20 Fragen'],['l50','50 Fragen'],['l100','100 Fragen']]:g==='board'?TPL.board.map(t=>[t.id,t.n]):[['p10','10 Fragen'],['p20','20 Fragen'],['p30','30 Fragen'],['p50','50 Fragen']];
