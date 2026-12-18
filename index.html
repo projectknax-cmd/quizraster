@@ -9,12 +9,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 23'%3E%3Crect width='23' height='23' rx='5' fill='%23001316'/%3E%3Cg fill='%23004f59'%3E%3Crect x='3' y='3' width='5' height='5'/%3E%3Crect x='9' y='3' width='5' height='5'/%3E%3Crect x='15' y='3' width='5' height='5'/%3E%3Crect x='3' y='9' width='5' height='5'/%3E%3Crect x='15' y='9' width='5' height='5'/%3E%3Crect x='3' y='15' width='5' height='5'/%3E%3Crect x='9' y='15' width='5' height='5'/%3E%3Crect x='15' y='15' width='5' height='5'/%3E%3C/g%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f97770'/%3E%3C/svg%3E">
 <link rel="preload" href="inter-tight-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-tight-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1797607596">
+<link rel="stylesheet" href="style.css?v=1797608208">
 </head>
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-appname>Quizraster</span></a>
-  <nav class="nav"><a href="#start" data-nav="start">Spielen</a><a href="#boards" data-nav="boards">Quizze</a><a href="#fragen" data-nav="fragen">Fragen</a><a href="#kamera" data-nav="kamera">Kamera einrichten</a></nav>
+  <nav class="nav"><a href="#start" data-nav="start">Spielen</a><a href="#beitreten" data-nav="join">Beitreten</a><a href="#boards" data-nav="boards">Quizze</a><a href="#fragen" data-nav="fragen">Fragen</a></nav>
   <div class="acct" id="acct" hidden>
     <button class="btn sm" id="acctIn" type="button"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Anmelden</button>
     <button class="acct-me" id="acctMe" type="button" hidden aria-haspopup="true" aria-expanded="false"><span class="acct-av" id="acctAv"></span><span class="acct-dot" id="acctDot"></span></button>
@@ -34,27 +34,45 @@
       <h1>Gameshows für deinen Stream.</h1>
       <p class="mut">Hier kannst du diese Quizze selbst erstellen, mit eigenen Fragen oder mit fertigen Fragen von Quizraster. Gespielt wird im Browser, die Stream-Ausgabe für OBS ist immer dabei.</p>
     </div>
-    <div class="sec" style="margin-top:8px"><h2>Erstelle dein Quiz</h2></div>
+    <div class="sec" style="margin-top:8px"><h2>Diese Quizze kannst du erstellen</h2><a class="btn pri" href="#boards">Quiz erstellen</a></div>
     <div class="ovw">
-      <div class="ovc"><span class="mi mi-list" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Buzzer-Quiz</b><p>Eine Frage nach der anderen. Wer zuerst buzzert, antwortet. Punkteregeln frei einstellbar.</p><div class="acts"><button class="btn pri" data-new="list">Quiz erstellen</button><button class="btn" data-start="list">Spielen</button></div></div>
-      <div class="ovc"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><p>Im Jeopardy-Stil: Kategorien und Punktwerte, dazu Bild-, Audio-, Video-, Mal- und Smoothie-Fragen, Daily Double und Finale.</p><div class="acts"><button class="btn pri" data-new="board">Quiz erstellen</button><button class="btn" data-start="board">Spielen</button></div></div>
-      <div class="ovc"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Quizpoker</b><p>Schätzfragen mit zwei Tipps. Alle schätzen verdeckt, dann wird gesetzt wie beim Poker. Wer am nächsten dran ist, gewinnt den Pot.</p><div class="acts"><button class="btn pri" data-new="poker">Quiz erstellen</button><button class="btn" data-start="poker">Spielen</button></div></div>
+      <div class="ovc"><span class="mi mi-list" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Buzzer-Quiz</b><p>Eine Frage nach der anderen. Wer zuerst buzzert, antwortet. Punkteregeln frei einstellbar.</p></div>
+      <div class="ovc"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><p>Im Jeopardy-Stil: Kategorien und Punktwerte, dazu Bild-, Audio-, Video-, Mal- und Smoothie-Fragen, Daily Double und Finale.</p></div>
+      <div class="ovc"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Quizpoker</b><p>Schätzfragen mit zwei Tipps. Alle schätzen verdeckt, dann wird gesetzt wie beim Poker. Wer am nächsten dran ist, gewinnt den Pot.</p></div>
     </div>
+    <p class="mut" style="margin:12px 0 0">Mit eigenen Fragen oder mit fertigen Fragen von Quizraster.</p>
     <div class="sec"><h2>Fertige Formate</h2></div>
     <div class="ovw two">
       <div class="ovc fmt"><span class="ftag">Format</span><b>50 Fragen nach PietSmiet-Art</b><p>Der Moderator liest vor, wer zuerst buzzert, antwortet. Richtig gibt so viele Punkte, wie Leute mitspielen, falsch gibt jedem anderen einen Punkt. Mit 50 zufälligen Fragen von Quizraster oder deinen eigenen.</p><p class="mut small" style="margin:0">Inoffiziell, keine Verbindung zu PietSmiet.</p><div class="acts"><button class="btn pri" data-fmt="ps-play">Spielen</button><button class="btn" data-fmt="ps-new">Als eigenes Quiz anlegen</button></div></div>
       <div class="ovc fmt"><span class="ftag">Fragen-Paket</span><b>Schmobin – Trivia</b><p>Rund 2.500 Trivia-Fragen aus 90 Quiz-Videos von Schmobin. Als Zufallsmix mit 50 Fragen oder Folge für Folge.</p><p class="mut small" style="margin:0">Aus den automatischen YouTube-Transkripten herausgearbeitet. Inoffiziell, keine Verbindung zu Schmobin.</p><div class="acts"><button class="btn pri" data-fmt="sm-play">Zufallsmix spielen</button><button class="btn" data-fmt="sm-ep">Folge auswählen</button></div></div>
     </div>
-    <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <form class="panel" id="fJoin">
-        <h2>Beitreten</h2>
+    <div class="fanote">
+      <b>Ein Fanprojekt</b>
+      <p>Quizraster soll niemandem etwas wegnehmen. Es ist ein Fanprojekt, entstanden, weil es mich nervt, dass man die Lieblingsquizze seiner Youtuber nicht selbst nachspielen kann. Alle Namen und Formate gehören ihren Erfinderinnen und Erfindern, es gibt keine Verbindung zu den genannten Creatorn. Wenn dich etwas stört, schreib mir über das Impressum, dann nehme ich es raus.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-join" class="view" hidden>
+  <div class="wrap hub">
+    <form class="joinbox" id="fJoin">
+        <h1>Raum beitreten</h1>
         <div class="row"><div><label for="jCode">Raum-Code</label><input id="jCode" class="codein" maxlength="4" autocomplete="off" placeholder="ABCD"></div></div>
         <p class="mut small">Meist bekommst du einfach einen Link vom Spielleiter, dann brauchst du den Code nicht.</p>
-        <div class="row"><button class="btn pri" type="submit">Weiter</button></div>
+        <button class="btn pri" type="submit">Beitreten</button>
       </form>
-      <div class="panel"><h2>Freie Runde</h2><p class="mut small" style="margin:0">Ohne vorbereitetes Quiz: Du stellst spontan Fragen, wer zuerst buzzert, antwortet.</p><div class="row"><button class="btn" data-start="free">Freie Runde starten</button></div></div>
+    <div class="jtips">
+      <h2>Tipps zur Kamera</h2>
+      <ul>
+        <li>Im Raum unten auf <b>Kamera an</b> klicken und die Kamera auswählen. Chrome oder Edge funktionieren am besten.</li>
+        <li>Wer schon in OBS streamt: OBS-Steuerung → <b>Virtuelle Kamera starten</b>, dann im Raum „OBS Virtual Camera“ wählen. Zuschnitt und Filter aus OBS kommen mit.</li>
+        <li>Gutes Licht von vorne bringt mehr als eine teure Kamera. Für ein ruhiges Bild am besten per LAN-Kabel statt WLAN.</li>
+        <li>macOS fragt beim ersten Mal nach einer Erlaubnis für Kamera bzw. Kameraerweiterung. Ausführlich unter <a href="#kamera">Kamera einrichten</a>.</li>
+      </ul>
     </div>
-    <div class="sec"><h2>Deine Räume</h2><span class="mut small">auf diesem Gerät</span></div>
+    <div class="sec"><h2>Räume, in denen du warst</h2><span class="mut small">auf diesem Gerät</span></div>
+    <div class="list" id="joinedList"></div>
+    <div class="sec"><h2>Deine eigenen Räume</h2><span class="mut small">als Spielleiter</span></div>
     <div class="list" id="roomList"></div>
   </div>
 </section>
@@ -66,7 +84,6 @@
     <div class="modes" id="games">
       <button class="mode on" data-game="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><span>Im Jeopardy-Stil: Kategorien, Punktwerte, Daily Double und Finalrunde.</span></button>
       <button class="mode" data-game="list"><span class="mi mi-list" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Buzzer-Quiz</b><span>Eine Frage nach der anderen, wer zuerst buzzert, antwortet. Eigene Quizze oder fertige Pakete.</span></button>
-      <button class="mode" data-game="free"><span class="mi mi-buzz" aria-hidden="true"><i></i></span><b>Freie Runde</b><span>Ohne vorbereitetes Quiz: Du stellst spontan Fragen, wer zuerst buzzert, antwortet.</span></button>
       <button class="mode" data-game="poker"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Quizpoker</b><span>Schätzfragen mit zwei Tipps, Chips und Blinds. Wer am nächsten dran ist, gewinnt den Pot.</span></button>
       <div class="mode soon"><span class="mi mi-poll" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Umfrage-Duell</b><span>Die häufigsten Antworten finden.</span><em>bald</em></div>
     </div>
@@ -552,10 +569,10 @@
 <input type="file" id="fileIn" accept="image/*" hidden>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js?v=1797607596"></script>
+<script src="config.js?v=1797608208"></script>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="packs.js?v=1797607596"></script>
-<script src="app.js?v=1797607596"></script>
+<script src="packs.js?v=1797608208"></script>
+<script src="app.js?v=1797608208"></script>
 </body>
 </html>
