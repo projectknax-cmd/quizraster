@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizraster – Gameshows für Streams</title>
+<meta name="description" content="Quizshows mit Gästen streamen: Board, Handy-Buzzer, Kameras direkt im Overlay. Kostenlos, ohne Anmeldung.">
+<meta name="theme-color" content="#001316">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 23'%3E%3Crect width='23' height='23' rx='5' fill='%23001316'/%3E%3Cg fill='%23004f59'%3E%3Crect x='3' y='3' width='5' height='5'/%3E%3Crect x='9' y='3' width='5' height='5'/%3E%3Crect x='15' y='3' width='5' height='5'/%3E%3Crect x='3' y='9' width='5' height='5'/%3E%3Crect x='15' y='9' width='5' height='5'/%3E%3Crect x='3' y='15' width='5' height='5'/%3E%3Crect x='9' y='15' width='5' height='5'/%3E%3Crect x='15' y='15' width='5' height='5'/%3E%3C/g%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f97770'/%3E%3C/svg%3E">
+<link rel="preload" href="inter-tight-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="inter-tight-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-appname>Quizraster</span></a>
+  <nav class="nav"><a href="#" data-nav="home">Spielen</a><a href="#boards" data-nav="boards">Boards</a><a href="#kamera" data-nav="kamera">Kamera einrichten</a></nav>
+</header>
+
+<main>
+<!-- HUB -->
+<section id="v-home" class="view" hidden>
+  <div class="wrap hub">
+    <div class="hubhead">
+      <h1>Gameshows für deinen Stream.</h1>
+      <p class="mut">Modus wählen, Raum öffnen, Link in Discord posten. Gäste buzzern im Browser, ihre Kameras landen direkt im Overlay.</p>
+    </div>
+    <div class="modes" id="modes">
+      <button class="mode on" data-mode="board"><span class="mi mi-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Quiz-Board</b><span>Kategorien und Punkte. Wer am Zug ist, wählt ein Feld.</span></button>
+      <button class="mode" data-mode="free"><span class="mi mi-buzz" aria-hidden="true"><i></i></span><b>Buzzer-Runde</b><span>Du stellst Fragen frei, wer zuerst buzzert, antwortet.</span></button>
+      <div class="mode soon"><span class="mi mi-est" aria-hidden="true"><i></i><i></i><i></i></span><b>Schätzfragen</b><span>Wer am nächsten dran ist, gewinnt.</span><em>bald</em></div>
+      <div class="mode soon"><span class="mi mi-poll" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Umfrage-Duell</b><span>Die häufigsten Antworten finden.</span><em>bald</em></div>
+    </div>
+    <div class="cols">
+      <form class="panel" id="fCreate">
+        <h2>Raum öffnen</h2>
+        <div class="row">
+          <div><label for="crName">Name der Show</label><input id="crName" maxlength="40" placeholder="Spieleabend"></div>
+          <div id="crBoardWrap"><label for="crBoard">Board</label><select id="crBoard"></select></div>
+        </div>
+        <div class="row">
+          <div style="flex:0 1 auto"><label>Spielen als</label><div class="seg"><label><input type="radio" name="crMode" value="solo" checked>Jeder für sich</label><label><input type="radio" name="crMode" value="team">Teams</label></div></div>
+          <div style="flex:1 1 220px"><label class="chk" style="margin-top:22px"><input type="checkbox" id="crRule" checked> Wer am Zug ist, antwortet zuerst</label></div>
+        </div>
+        <div class="row"><button class="btn pri" type="submit">Raum öffnen</button><a class="btn" href="#boards">Boards bearbeiten</a></div>
+      </form>
+      <form class="panel" id="fJoin">
+        <h2>Beitreten</h2>
+        <div class="row"><div><label for="jCode">Raum-Code</label><input id="jCode" class="codein" maxlength="4" autocomplete="off" placeholder="ABCD"></div></div>
+        <p class="mut small">Meist bekommst du einfach einen Link vom Spielleiter, dann brauchst du den Code nicht.</p>
+        <div class="row"><button class="btn pri" type="submit">Weiter</button></div>
+      </form>
+    </div>
+    <div class="sec"><h2>Deine Räume</h2><span class="mut small">auf diesem Gerät</span></div>
+    <div class="list" id="roomList"></div>
+  </div>
+</section>
+
+<!-- BOARDS -->
+<section id="v-boards" class="view" hidden>
+  <div class="wrap">
+    <div class="sec" style="margin-top:40px"><div><h2>Boards</h2><p class="mut" style="margin:6px 0 0">Im Browser gespeichert. Zum Sichern oder Teilen als Datei exportieren.</p></div>
+      <div class="btnrow"><button class="btn pri" id="bNew">Neues Board</button><button class="btn" id="bSample">Beispiel-Board</button><label class="btn" style="margin:0">Datei importieren<input type="file" id="bImport" accept=".json,application/json" hidden></label></div></div>
+    <div class="list" id="boardList"></div>
+  </div>
+</section>
+
+<!-- EDITOR -->
+<section id="v-edit" class="view" hidden>
+  <div class="wrap">
+    <div class="etool">
+      <a class="btn sm" href="#boards">← Boards</a>
+      <input class="ttl" id="eTitle" maxlength="100" aria-label="Titel des Boards">
+      <span class="save" id="eSave"></span>
+      <button class="btn sm" id="eExport">Exportieren</button>
+      <button class="btn sm pri" id="ePlay">Damit spielen</button>
+    </div>
+    <div class="ebar">
+      <button class="btn sm" id="eAddCat">+ Kategorie</button><button class="btn sm" id="eAddRow">+ Reihe</button><button class="btn sm" id="eDelRow">− Reihe</button>
+      <span class="mut small" style="margin-left:8px">Werte</span>
+      <select id="eStep" aria-label="Punktestufen"><option value="100">100 – 500</option><option value="200">200 – 1000</option><option value="10">10 – 50</option><option value="1">1 – 5</option></select>
+      <button class="btn sm" id="eVals">Neu verteilen</button>
+      <span class="mut small" style="margin-left:auto">Feld anklicken zum Bearbeiten · Strg+V fügt Bilder ein</span>
+    </div>
+    <div class="egrid" id="eGrid"></div>
+    <div class="panel" style="margin-top:24px">
+      <h3>Finalrunde</h3>
+      <p class="mut" style="margin:0">Optional. Alle setzen einen Teil ihrer Punkte auf eine letzte Frage.</p>
+      <div class="g2"><div><label for="fCat">Kategorie</label><input id="fCat" maxlength="80"></div></div>
+      <div class="g2">
+        <div><label for="fQ">Frage</label><textarea id="fQ"></textarea><div class="slot" data-slot="fin.qi"></div></div>
+        <div><label for="fA">Antwort</label><textarea id="fA"></textarea><div class="slot" data-slot="fin.ai"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOST CONTROL -->
+<section id="v-host" class="view ctl" hidden>
+  <div class="cbar">
+    <a class="btn sm" href="#">←</a>
+    <span class="cname" id="hName"></span>
+    <span class="net" id="hNet"><i></i><span>Verbinde…</span></span>
+    <span class="sp"></span>
+    <button class="btn sm" id="hCopyJoin">Spieler-Link kopieren</button>
+    <button class="btn sm" id="hCopyStage">Stream-Link kopieren</button>
+    <button class="btn sm" id="hCam">Meine Kamera senden</button>
+    <button class="btn sm" id="hSet">Einstellungen</button>
+  </div>
+  <div class="cmainwrap">
+    <div class="cleft">
+      <div id="hBoardWrap">
+        <div class="board ctlboard" id="hBoard"></div>
+      </div>
+      <div id="hFree" class="freepanel" hidden>
+        <div class="fp-top"><span class="lbl">Buzzer-Runde</span><span class="mut small">Stell deine Frage, dann Buzzer freigeben.</span></div>
+        <div class="fp-row"><label for="hFreeVal" style="margin:0">Punkte</label><input id="hFreeVal" type="number" value="100" step="50" style="width:120px"><input id="hFreeQ" placeholder="Frage (optional, erscheint im Stream)" maxlength="200"><button class="btn pri" id="hFreeGo">Buzzer freigeben</button></div>
+      </div>
+      <div class="cfoot"><button class="btn sm" id="hUndo">Rückgängig</button><button class="btn sm" id="hFinal">Finale</button><button class="btn sm" id="hEndBtn">Endstand</button><span class="sp"></span><span class="mut small" id="hHint"></span></div>
+    </div>
+    <aside class="cside">
+      <div class="lbl" style="margin-bottom:8px">Teilnehmer</div>
+      <div id="hPlayers"></div>
+      <form class="addp" id="hAdd"><input id="hAddName" maxlength="24" placeholder="Spieler ohne Gerät" aria-label="Name"><button class="btn sm" type="submit">+</button></form>
+      <div class="invite">
+        <div class="lbl">Einladen</div>
+        <p class="mut small" style="margin:6px 0 10px">Link in Discord posten. Mit Kamera geht es per Webcam oder OBS-Virtual-Camera.</p>
+        <div class="codebox"><span class="mut small">Code</span><b id="hCode"></b></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- STAGE (Stream-Ausgabe) -->
+<section id="v-stage" class="view stagev" hidden>
+  <div class="stagefit"><div class="stage" id="stage">
+    <div class="s-host" id="sHost"></div>
+    <div class="s-main" id="sMain"></div>
+    <div class="s-row" id="sRow"></div>
+  </div></div>
+  <button class="soundtap" id="sSound" hidden>Klicken, um Sounds zu aktivieren</button>
+  <div class="s-msg" id="sMsg"></div>
+</section>
+
+<!-- PLAYER -->
+<section id="v-player" class="view" hidden>
+  <div class="player">
+    <div class="pbar"><a class="btn sm" href="#" aria-label="Verlassen">←</a><span class="av sm" id="pAv"></span><b id="pName"></b><span class="pts" id="pScore">–</span></div>
+    <div class="pin">
+      <form class="pjoin panel" id="pJoin" hidden>
+        <h2>Raum <span id="pJoinCode" class="acc"></span></h2>
+        <div><label for="pJoinName">Name</label><input id="pJoinName" maxlength="24" required autocomplete="nickname"></div>
+        <div><label>Profilbild</label><div class="avpick" id="avPick"></div>
+          <div class="btnrow" style="margin-top:8px"><label class="btn sm" style="margin:0">Bild hochladen<input type="file" id="avFile" accept="image/*" hidden></label><button type="button" class="btn sm" id="avClear" hidden>Bild entfernen</button></div></div>
+        <button class="btn pri" type="submit">Beitreten</button>
+      </form>
+      <div id="pMain" hidden class="pmain">
+        <div class="pstat" id="pStat"></div>
+        <div class="pteam" id="pTeam"></div>
+        <div class="teams" id="pTeams" hidden></div>
+        <button class="buzzer" id="pBuzz" disabled>Buzz</button>
+        <div class="pfin panel" id="pFin" hidden></div>
+        <div class="pclue" id="pClue" hidden><small id="pCat"></small><p id="pTxt"></p><img id="pImg" alt="Bild zur Frage" hidden><div class="pa" id="pAns" hidden></div></div>
+        <div class="panel campanel" id="pCamPanel">
+          <div class="cp-head"><b>Kamera</b><span class="mut small" id="pCamState">aus</span><span class="sp"></span><button class="btn sm" id="pCamToggle">Kamera an</button></div>
+          <div id="pCamBody" hidden>
+            <div class="cp-prev"><video id="pPrev" muted playsinline autoplay></video></div>
+            <div class="row"><div><label for="pCamSel">Kamera</label><select id="pCamSel"></select></div></div>
+            <div class="sliders"><label>Zoom<input type="range" id="crZ" min="1" max="2.5" step="0.01" value="1"></label><label>Links / rechts<input type="range" id="crX" min="-50" max="50" step="1" value="0"></label><label>Oben / unten<input type="range" id="crY" min="-50" max="50" step="1" value="0"></label></div>
+            <p class="mut small" style="margin:0">So erscheint dein Bild im Stream. Streamst du selbst? Nimm „OBS Virtual Camera“. <a href="#kamera" target="_blank">Anleitung</a></p>
+          </div>
+        </div>
+        <ol class="rank" id="pRank"></ol>
+        <button class="btn sm" id="pProfile" style="align-self:center">Name oder Bild ändern</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TUTORIAL -->
+<section id="v-kamera" class="view" hidden><div class="wrap page">
+  <h1>Kamera einrichten</h1>
+  <p class="lead mut">Drei Wege, je nachdem, wie du dabei bist. Ton läuft über Discord, Quizraster überträgt nur das Bild.</p>
+  <div class="steps">
+    <div class="panel"><span class="num">A</span><h3>Du streamst nicht</h3><ol><li>Raum-Link öffnen, Name eingeben.</li><li>Unten auf <b>Kamera an</b>, Zugriff erlauben.</li><li>Mit den Reglern den Ausschnitt einstellen. Fertig.</li></ol></div>
+    <div class="panel"><span class="num">B</span><h3>Du streamst selbst (OBS)</h3><ol>
+      <li>In OBS eine Szene <b>„Quiz-Kamera“</b> anlegen, nur mit deiner Kamera darin. Zuschneiden, Filter, Licht: alles wie gewohnt.</li>
+      <li>Unten rechts im Docks-Bereich „Steuerung“ auf das <b>Zahnrad neben „Virtuelle Kamera starten“</b>: Ausgabetyp <b>Szene</b>, Auswahl <b>Quiz-Kamera</b>. So bleibt dein Kamerabild gleich, egal welche Szene du gerade streamst.</li>
+      <li><b>Virtuelle Kamera starten.</b></li>
+      <li>Im Raum-Link auf <b>Kamera an</b> und in der Liste <b>„OBS Virtual Camera“</b> wählen.</li>
+      <li>Um das Spiel auch in deinem eigenen Stream zu zeigen: Den <b>Stream-Link</b> vom Spielleiter als Browserquelle in OBS einfügen (siehe C).</li></ol>
+      <p class="mut small">Mac: Beim ersten Start fragt macOS nach einer Systemerweiterung für OBS. Erlauben, dann OBS neu starten. Der Ort in den Systemeinstellungen hängt von der macOS-Version ab (Datenschutz &amp; Sicherheit bzw. Anmeldeobjekte &amp; Erweiterungen).</p></div>
+    <div class="panel"><span class="num">C</span><h3>Spielleiter: Show in den Stream</h3><ol>
+      <li>In der Steuerung auf <b>Stream-Link kopieren</b>.</li>
+      <li>In OBS: Quelle hinzufügen → <b>Browser</b> → Link einfügen, <b>Breite 1920, Höhe 1080</b>.</li>
+      <li>Haken bei <b>„Audio über OBS steuern“</b> setzen, dann kommen die Buzzer-Sounds als eigene Tonspur.</li>
+      <li>Fertig. Board, Fragen, Punkte und alle Kameras sind in dieser einen Quelle. Die Steuerung bleibt auf deinem zweiten Bildschirm.</li>
+      <li>Deine eigene Kamera: In der Steuerung <b>Meine Kamera senden</b> (am besten über OBS Virtual Camera, siehe B).</li></ol></div>
+  </div>
+  <h2>Tipps für saubere Qualität</h2>
+  <ul class="tips">
+    <li>Spielleiter und Gäste am besten per LAN-Kabel oder in gutem WLAN. Jede Kamera wird direkt an die Stream-Ausgaben geschickt.</li>
+    <li>Im Mobilfunknetz kann die Verbindung scheitern. Dann WLAN nutzen.</li>
+    <li>Im Discord-Anruf die Kamera aus lassen, das spart Upload.</li>
+    <li>Windows: Eine echte Webcam kann oft nur ein Programm gleichzeitig nutzen. Wer sie in OBS braucht, nimmt im Browser die OBS Virtual Camera.</li>
+  </ul>
+</div></section>
+
+<section id="v-impressum" class="view" hidden><div class="wrap page">
+  <h1>Impressum</h1><p><span class="ph">Vorlage – vor Veröffentlichung ausfüllen und prüfen lassen.</span></p>
+  <p>Angaben gemäß § 5 DDG<br><span class="ph">Vorname Nachname</span><br><span class="ph">Straße Hausnummer</span><br><span class="ph">PLZ Ort</span></p><p>Kontakt: <span class="ph">E-Mail-Adresse</span></p>
+</div></section>
+<section id="v-datenschutz" class="view" hidden><div class="wrap page">
+  <h1>Datenschutz</h1><p><span class="ph">Vorlage – vor Veröffentlichung prüfen lassen. Keine Rechtsberatung.</span></p>
+  <h2>Was gespeichert wird</h2><p>Boards, Räume, Name und Profilbild werden nur im Browser des jeweiligen Geräts gespeichert. Es gibt keine Konten und keine eigene Datenbank.</p>
+  <h2>Verbindung und Kamerabild</h2><p>Spielleiter, Gäste und Stream-Ausgaben verbinden sich direkt per WebRTC. Kamerabilder werden direkt zwischen den Geräten übertragen und nicht gespeichert. Für den Verbindungsaufbau werden ein Vermittlungsserver (PeerJS) und STUN-Server genutzt; dabei werden IP-Adressen an diese Dienste übertragen.</p>
+  <h2>Hosting</h2><p><span class="ph">Angaben zum Hoster.</span></p>
+  <h2>Schrift</h2><p>Inter Tight wird von diesem Server geladen, nicht von Google.</p>
+</div></section>
+</main>
+
+<footer class="foot"><span data-appname>Quizraster</span><a href="#kamera">Kamera einrichten</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></footer>
+
+<!-- clue overlay (control) -->
+<div id="hClue" class="ovl" hidden>
+  <div class="ovbox">
+    <div class="tbar"><i id="cTimer"></i></div>
+    <div class="ovtop"><span class="lbl" id="cCat"></span><span class="val" id="cVal"></span></div>
+    <div class="ovbody">
+      <div id="cDD" class="ddbox" hidden></div>
+      <p id="cTxt" class="ctxt"></p>
+      <img id="cImg" class="cimg" alt="Bild zur Frage" hidden>
+      <div class="secret" id="cSecret"><span class="mut small">Lösung (nur du siehst das)</span><b id="cSecretTxt"></b></div>
+      <div id="cAns" class="ansline" hidden><span class="lbl">Im Stream aufgedeckt</span></div>
+    </div>
+    <div class="judge" id="cJudge"></div>
+    <div class="crow">
+      <span class="bstate" id="cBState"></span>
+      <button class="btn sm" id="cBuzzBtn">Buzzer freigeben</button>
+      <button class="btn sm" id="cPass">Für alle freigeben</button>
+      <button class="btn sm" id="cReveal">Antwort aufdecken</button>
+      <span class="sp"></span>
+      <button class="btn sm" id="cCancel">Abbrechen</button>
+      <button class="btn pri" id="cClose">Zurück zum Board</button>
+    </div>
+  </div>
+</div>
+<div id="hFin" class="ovl" hidden>
+  <div class="ovbox">
+    <div class="tbar"><i id="fTimer"></i></div>
+    <div class="ovtop"><span class="lbl" id="fLbl">Finalrunde</span><span class="val" id="fPhase"></span></div>
+    <div class="ovbody" id="fMain"></div>
+    <div class="crow" id="fCtl"></div>
+  </div>
+</div>
+
+<!-- modals -->
+<div class="modal" id="mClue" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="mcT">
+    <div class="shd"><h3 id="mcT"></h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div class="vrow"><div><label for="mcV">Punktwert</label><input id="mcV" type="number" step="1" inputmode="numeric"></div><div><label class="chk"><input type="checkbox" id="mcDD"> Daily Double (Einsatzfrage)</label></div></div>
+    <div class="g2" style="margin:0">
+      <div><label for="mcQ">Frage</label><textarea id="mcQ" rows="4"></textarea><div class="slot" data-slot="qi"></div></div>
+      <div><label for="mcA">Antwort</label><textarea id="mcA" rows="4"></textarea><div class="slot" data-slot="ai"></div></div>
+    </div>
+    <div class="sft"><button class="btn sm" id="mcPrev">← Vorheriges</button><button class="btn sm" id="mcNext">Nächstes →</button><span style="flex:1"></span><button class="btn sm danger" id="mcClear">Feld leeren</button><button class="btn pri" data-close>Fertig</button></div>
+  </div>
+</div>
+<div class="modal" id="mDraw" hidden>
+  <div class="sheet" style="width:min(100%,1100px)" role="dialog" aria-labelledby="mdT">
+    <div class="shd"><h3 id="mdT">Zeichnen</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div class="dtool" id="dTools"><button class="tb on" data-tool="pen">Stift</button><button class="tb" data-tool="marker">Marker</button><button class="tb" data-tool="eraser">Radierer</button><button class="tb" data-tool="line">Linie</button><button class="tb" data-tool="rect">Rechteck</button><button class="tb" data-tool="ellipse">Kreis</button><button class="tb" data-tool="text">Text</button><label class="chk" style="font-size:14px;min-height:36px"><input type="checkbox" id="dFill"> gefüllt</label></div>
+    <div class="dtool" id="dColors"></div>
+    <div class="dtool"><span class="mut small">Größe</span><input type="range" id="dSize" min="1" max="60" value="8" aria-label="Pinselgröße"><span class="mut small">Hintergrund</span><select id="dBg" aria-label="Hintergrund"><option value="#ffffff">Weiß</option><option value="#003840">Petrol</option><option value="#000000">Schwarz</option><option value="transparent">Transparent</option></select><span style="flex:1"></span><button class="tb" id="dUndo">Rückgängig</button><button class="tb" id="dRedo">Wiederholen</button><button class="tb" id="dClear">Alles löschen</button></div>
+    <div class="stagebox" id="dStage"><canvas id="dBase"></canvas><canvas id="dInk"></canvas></div>
+    <div class="sft"><span class="mut small" id="dNote" style="flex:1">Das vorhandene Bild liegt als Vorlage darunter.</span><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="dSave">Übernehmen</button></div>
+  </div>
+</div>
+<div class="modal" id="mAsk" style="z-index:120" hidden>
+  <form class="sheet sm" id="askForm"><div class="shd"><h3 id="askT"></h3></div><p id="askP" class="mut" style="margin:0"></p><input id="askIn"><div class="sft"><button class="btn" type="button" id="askNo">Abbrechen</button><button class="btn pri" type="submit" id="askOk">OK</button></div></form>
+</div>
+<div class="modal" id="mSet" hidden>
+  <div class="sheet sm">
+    <div class="shd"><h3>Einstellungen</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div><label for="sTimer">Antwortzeit</label><select id="sTimer"><option value="0">Kein Timer</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option></select></div>
+    <label class="chk"><input type="checkbox" id="sRule"> Wer am Zug ist, antwortet zuerst</label>
+    <label class="chk"><input type="checkbox" id="sAuto"> Buzzer sofort freigeben, wenn ein Feld aufgeht</label>
+    <label class="chk"><input type="checkbox" id="sNeg"> Punktabzug bei falscher Antwort</label>
+    <label class="chk"><input type="checkbox" id="sPhone"> Fragen auch auf den Geräten der Spieler zeigen</label>
+    <label class="chk"><input type="checkbox" id="sSound"> Sounds in der Stream-Ausgabe</label>
+    <div><label for="sHostName">Dein Name im Stream</label><input id="sHostName" maxlength="24"></div>
+    <p class="mut small" style="margin:0">Tasten: Leertaste aufdecken · B Buzzer · A für alle freigeben · R richtig · F falsch · Esc zurück. Namen anklicken = am Zug.</p>
+    <div class="sft" style="justify-content:flex-start"><button class="btn sm" id="sReload">Board neu laden</button><button class="btn sm" id="sResetUsed">Felder zurücksetzen</button><button class="btn sm danger" id="sReset">Neues Spiel</button></div>
+  </div>
+</div>
+<div class="modal" id="mHostCam" hidden>
+  <div class="sheet sm">
+    <div class="shd"><h3>Meine Kamera senden</h3><button class="x" data-close aria-label="Schließen">×</button></div>
+    <div class="cp-prev tall"><video id="hPrev" muted playsinline autoplay></video></div>
+    <div><label for="hCamSel">Kamera</label><select id="hCamSel"></select></div>
+    <div class="sliders"><label>Zoom<input type="range" id="hcZ" min="1" max="2.5" step="0.01" value="1"></label><label>Links / rechts<input type="range" id="hcX" min="-50" max="50" step="1" value="0"></label><label>Oben / unten<input type="range" id="hcY" min="-50" max="50" step="1" value="0"></label></div>
+    <div class="sft"><button class="btn danger" id="hCamOff">Kamera aus</button><button class="btn pri" data-close>Fertig</button></div>
+  </div>
+</div>
+
+<input type="file" id="fileIn" accept="image/*" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
